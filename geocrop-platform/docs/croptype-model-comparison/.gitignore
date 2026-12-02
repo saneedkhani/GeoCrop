@@ -1,0 +1,4 @@
+run/
+*.aux
+*.log
+*.out

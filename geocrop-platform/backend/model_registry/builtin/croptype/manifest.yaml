@@ -1,23 +1,30 @@
 key: croptype
-name: Crop type (Random Forest)
+name: Crop type (InceptionTime)
 task: croptype
-version: 2026.10.1
+version: 2026.12.1
 status: ready
 enabled: true
-entrypoint: task:CropTypeTask
-artifact: croptype.joblib
+entrypoint: task:CropTypeInceptionTask
+artifact: croptype_inceptiontime/model_export.pt
 requires: [imagery, cropland]
 input_spec:
-  bands: [B2, B3, B4, B8, B11, B12, NDVI]
-  accepts_band_counts: [6, 7]
+  # the same 77-band monthly composite as the LSTM cropland model
+  bands: [B02, B03, B04, B05, B06, B07, B08, B8A, B11, B12, NDVI]
+  months: [4, 5, 6, 7, 8, 9, 10]
+  accepts_band_counts: [77]
   resolution_m: 30
   crs: EPSG:5070
-  scaling: Sentinel-2 L2A reflectance x 10000
+  scaling: monthly median of cloud-masked Sentinel-2 L2A, reflectance x 10000, int16, nodata -32768
 resources: {queue: models}
 outputs:
-  - {kind: croptype, group: Crop type, format: cog, dtype: uint8, colormap: croptype_default}
-valid_regions: ["Columbia Basin, Washington, USA (AOI 1)"]
+  - {kind: croptype, group: Crop type, format: cog, dtype: uint8, colormap: croptype_cdl34}
+valid_regions: ["8 US study areas, April-October 2022 (CDL 2022 labels)"]
+notes: >-
+  InceptionTime (158,050 parameters), the lightest model tied with the best (TempCNN). Crop type is predicted only
+  where the cropland layer says cropland. Test A (new fields, same 8 areas): overall accuracy 0.852, macro-F1 0.691.
+  Test B (area never seen): mean accuracy 0.601, macro-F1 0.333. 33 CDL crops + "Other crops" (47 rare classes).
 training:
-  data: USDA CDL + Sentinel-2 composite, AOI 1; crops under 5,000 px grouped as Other crop
-  split: random 80/20 pixel split (optimistic, spatial leakage likely)
-  metrics_file: aoi1_croptype.metrics.json
+  data: USDA CDL 2022 + monthly Sentinel-2 composites, 8 US areas
+  split: "Test A: 400,000 held-out pixels from the same 8 areas (separate 256 x 256 px blocks); Test B: leave-one-area-out"
+  metrics_file: croptype_inceptiontime.metrics.json
+  model_card: model_card.json

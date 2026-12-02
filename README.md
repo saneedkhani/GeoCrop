@@ -95,12 +95,24 @@ Comparison on AOI 1: [`docs/cropland-model-comparison/`](geocrop-platform/docs/c
 Build the 77-band input for any area with `build_composite_stac.py` (free Earth Search data), then upload it in
 Analyze Imagery.
 
-## Crop-type model work
+## Crop-type model
 
-Eleven crop-type models were compared on two U.S. areas (AOI 1 eastern Washington, AOI 2 North
-Dakota) with a spatial block split. A small CPU-only LightGBM pipeline (about 2 MB) is proposed:
-76.1% accuracy on AOI 1 and 92.2% on AOI 2. The platform currently runs a baseline Random Forest for
-crop type; replacing it with the selected pipeline is planned for Iteration 2.
+The crop-type model is **InceptionTime** (158,050 parameters, 0.67 MB, CPU), from
+[CroptypeModel](https://github.com/saneedkhani/CroptypeModel): the lightest model statistically tied with the best (TempCNN).
+It reads the same 77-band composite as the cropland model and predicts 33 crops plus "Other crops", only where the
+cropland model says cropland. The previous Random Forest is kept as a disabled backup plug-in (`croptype_rf_legacy`).
+
+| Test | Accuracy | Macro-F1 |
+|---|---|---|
+| New fields in the 8 training areas (Test A) | 85.2% | 0.691 |
+| Areas never seen (Test B, mean) | 60.1% | 0.333 |
+| AOI 1 against CDL 2022, 14 classes (AOI 1 is inside the training area) | 81.1% | 0.750 |
+
+The previous Random Forest scores 26.1% on the same 2022 file. Report and maps:
+[`docs/croptype-model-comparison/`](geocrop-platform/docs/croptype-model-comparison/).
+
+Before this, eleven crop-type models were compared on two US areas (AOI 1 eastern Washington, AOI 2 North Dakota) with a
+spatial block split; a LightGBM pipeline reached 76.1% and 92.2% (see the mid report).
 
 ## Roadmap
 

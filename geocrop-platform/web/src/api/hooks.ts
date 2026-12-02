@@ -16,8 +16,14 @@ export const useFields = (aoi: string | undefined, q: string) =>
     queryFn: () => api<FieldRow[]>(`/fields?limit=200${aoi ? `&aoi=${aoi}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}`),
   });
 
-/** The reference crop-type layer: the public AOI 1 result, falling back to the newest one. */
-export function pickCropTypeLayer(layers: CatalogLayer[]): CatalogLayer | undefined {
+/** The current crop-type layer among `layers`: the newest one made by the active model, else the newest of all. */
+export function currentCropType(layers: CatalogLayer[]): CatalogLayer | undefined {
   const crop = layers.filter((l) => l.kind === "croptype");
-  return crop[0] ?? undefined;
+  return crop.filter((l) => !l.superseded).at(-1) ?? crop.at(-1);
+}
+
+/** The reference crop-type layer: the current result of the first mapped area (AOI 1). */
+export function pickCropTypeLayer(layers: CatalogLayer[]): CatalogLayer | undefined {
+  const first = layers.find((l) => l.kind === "croptype");
+  return first && currentCropType(layers.filter((l) => l.aoi_id === first.aoi_id));
 }

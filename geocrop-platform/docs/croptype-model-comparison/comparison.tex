@@ -1,0 +1,51 @@
+\documentclass[10.5pt,a4paper]{article}
+\usepackage[a4paper,margin=1.9cm]{geometry}\usepackage[T1]{fontenc}\usepackage{times,parskip,graphicx,booktabs,enumitem}
+\setlist{itemsep=1pt,topsep=2pt}\begin{document}
+{\Large\bfseries GeoCrop: Crop-Type Model Replacement and Comparison}\\[2pt]
+{Previous Random Forest vs.\ InceptionTime \;|\; AOI 1, Columbia Basin, Washington \;|\; 2 December 2026}
+\section*{Result}
+All models were scored on the same 661,407 CDL 2022 cropland pixels of AOI 1, using the previous model's 14 classes.
+\begin{center}\begin{tabular}{lrrrrr}\toprule
+\textbf{Model and input} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Time} & \textbf{Peak RAM} & \textbf{Model file}\\\midrule
+Random Forest, its own training image & 62.5\% & 0.593 & 7.4 s & 3.8 GB & 1.57 GB\\
+Random Forest, 2022 monthly file & 26.1\% & 0.169 & 7.2 s & 3.9 GB & 1.57 GB\\
+\textbf{InceptionTime, 2022 monthly file} & \textbf{81.1\%} & \textbf{0.750} & 32.2 s & 1.0 GB & 0.67 MB\\
+\bottomrule\end{tabular}\end{center}
+\begin{itemize}
+\item \textbf{End to end} (crop type only where the LSTM says cropland): 602,982 of 661,407 pixels kept, 84.5\% correct on them.
+\item \textbf{Confidence is informative:} 63\% of pixels have confidence 0.8 or more, and 96.0\% of those are correct.
+\item \textbf{Most common mistakes} (true as predicted, pixels): Alfalfa as Apples (7,146); Corn as Other crop (5,939); Alfalfa as Other Hay/Non Alfalfa (5,515); Corn as Dry Beans (5,357); Other crop as Apples (5,207).
+\end{itemize}
+\begin{center}\small\begin{tabular}{lrrrrr}\toprule
+\textbf{Crop} & \textbf{Pixels} & \textbf{RF own F1} & \textbf{RF 2022 F1} & \textbf{InceptionTime F1} & \textbf{its prec.\ / recall}\\\midrule
+Alfalfa & 134,530 & 0.68 & 0.57 & \textbf{0.88} & 0.93 / 0.84\\
+Potatoes & 97,561 & 0.66 & 0.11 & \textbf{0.92} & 0.90 / 0.94\\
+Corn & 93,302 & 0.66 & 0.44 & \textbf{0.81} & 0.99 / 0.69\\
+Other Hay/Non Alfalfa & 59,381 & 0.59 & 0.13 & \textbf{0.80} & 0.76 / 0.83\\
+Winter Wheat & 55,475 & 0.62 & 0.08 & \textbf{0.86} & 0.90 / 0.82\\
+Sweet Corn & 46,252 & 0.67 & 0.15 & \textbf{0.82} & 0.76 / 0.89\\
+Apples & 44,829 & 0.56 & 0.36 & \textbf{0.66} & 0.57 / 0.80\\
+Dry Beans & 39,231 & 0.62 & 0.06 & \textbf{0.78} & 0.72 / 0.85\\
+Other crop & 27,603 & 0.59 & 0.10 & \textbf{0.51} & 0.48 / 0.55\\
+Peas & 21,232 & 0.55 & 0.03 & \textbf{0.74} & 0.66 / 0.83\\
+Sod/Grass Seed & 17,633 & 0.64 & 0.03 & \textbf{0.80} & 0.77 / 0.84\\
+Onions & 11,545 & 0.57 & 0.04 & \textbf{0.92} & 0.92 / 0.92\\
+Spring Wheat & 6,830 & 0.42 & 0.01 & \textbf{0.61} & 0.95 / 0.45\\
+Fallow/Idle Cropland & 6,003 & 0.48 & 0.24 & \textbf{0.39} & 0.56 / 0.30\\
+\bottomrule\end{tabular}\end{center}
+\section*{How to read these numbers}
+\begin{itemize}
+\item \textbf{AOI 1 is inside the training area of every model here}, so these scores are optimistic. The production InceptionTime was refitted on all training and test blocks.
+\item \textbf{New fields, same 8 areas (Test A, model team):} accuracy 85.2\%, macro-F1 0.691, on 400,000 pixels from separate 256$\times$256 blocks, before the final refit.
+\item \textbf{Areas never seen (Test B):} mean accuracy 60.1\%, macro-F1 0.333; worst area 24.0\% / 0.127; their held-out area 1: 58.6\% / 0.231.
+\item The model predicts 33 crops plus ``Other crops''; it is validated for US areas, April--October 2022 only.
+\end{itemize}
+\section*{Integration}
+\begin{itemize}
+\item Plug-in \texttt{croptype} (model team's code unchanged; weights-only loading). Same classes as their frozen model on 65,536 pixels.
+\item Crop type uses the cropland layer (probability $>$ 0.5), not the team's 0.35 gate, so the two map layers never disagree.
+\item AOI 1 in the platform: 55 s in total (cropland 12 s, crop type 41 s including publishing).
+\item The Random Forest is kept as \texttt{croptype\_rf\_legacy} (off); its 15 earlier results are relabelled. Field regions of AOI 1 still come from it.
+\end{itemize}
+\begin{center}\includegraphics[width=0.78\textwidth]{figures/live_map.png}\\{\small Live Map: InceptionTime crop type on AOI 1.}\end{center}
+\end{document}

@@ -91,7 +91,7 @@ export default function Home() {
   const cropland = models?.models.find((m) => m.key === "cropland")?.last_run_metrics;
   const croptype = models?.models.find((m) => m.key === "croptype");
   const scores = Object.fromEntries((croptype?.class_scores ?? []).map((c) => [c.label, c]));
-  const rows = (stats?.rows ?? []).filter((r) => r.class_name !== "Other crop");
+  const rows = (stats?.rows ?? []).filter((r) => !["Other crop", "Other crops"].includes(r.class_name ?? ""));
   const topCrops = rows.slice(0, 4);
   const biggest = fields[0];
 

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { api, fmt, HA_TO_ACRES } from "../api/client";
-import { useLayers, useModels, useStats } from "../api/hooks";
+import { currentCropType, useLayers, useModels, useStats } from "../api/hooks";
 import Icon from "../components/Icon";
 
 type Aoi = { id: string; name: string };
@@ -21,7 +21,7 @@ export default function Dashboard() {
   );
   useEffect(() => {
     if (!statLayers.some((l) => l.id === layerId)) {
-      setLayerId((statLayers.find((l) => l.kind === "croptype") ?? statLayers[0])?.id ?? "");
+      setLayerId((currentCropType(statLayers) ?? statLayers[0])?.id ?? "");
     }
   }, [statLayers, layerId]);
 

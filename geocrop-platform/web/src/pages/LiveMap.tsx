@@ -5,7 +5,7 @@ import type { MapLayerMouseEvent, MapRef } from "react-map-gl/maplibre";
 import { Link } from "react-router-dom";
 import { api, fmt, HA_TO_ACRES, type CatalogLayer } from "../api/client";
 import AnalyzeModal from "../components/AnalyzeModal";
-import { useFields, useLayers, useStats } from "../api/hooks";
+import { currentCropType, useFields, useLayers, useStats } from "../api/hooks";
 import { basemapStyle, BASEMAP_MODE, type BasemapId } from "../config";
 import LayerPanel, { Dock } from "../map/LayerPanel";
 import { groupRank, useLayerUi } from "../store/layers";
@@ -78,7 +78,7 @@ export default function LiveMap() {
     () => allLayers.filter((l) => l.aoi_id === aoiId).sort((a, b) => groupRank(a.group) - groupRank(b.group)),
     [allLayers, aoiId],
   );
-  const cropLayer = layers.find((l) => l.kind === "croptype");
+  const cropLayer = currentCropType(layers);
   const { data: stats } = useStats(cropLayer?.id);
   const { data: fields = [] } = useFields(aoiId || undefined, search);
   const cropNames = (cropLayer?.legend ?? []).map((e) => e.label);
@@ -88,6 +88,7 @@ export default function LiveMap() {
     if (!layers.length || layers.some((l) => visible[l.id] !== undefined)) return;
     const seen = new Set<string>();
     for (const l of layers) {
+      if (l.kind === "croptype" && l.id !== cropLayer?.id) continue; // only the current crop type starts on
       if (DEFAULT_ON.includes(l.kind) && !seen.has(l.kind)) { setVisible(l.id, true); seen.add(l.kind); }
     }
   }, [layers, visible, setVisible]);

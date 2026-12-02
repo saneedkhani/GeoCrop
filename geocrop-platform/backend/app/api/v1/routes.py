@@ -158,7 +158,10 @@ def list_layers(aoi: str | None = None, kind: str | None = None, run: str | None
         q = q.where(Layer.kind == kind)
     if run:
         q = q.where(Layer.run_id == _uuid(run, "Run"))
-    return [layer_to_dict(l) for l in db.scalars(q.order_by(Layer.created_at)).all()]
+    # Results of a disabled (backup) model stay on the map but are marked, so the UI can prefer current ones.
+    old_runs = set(db.scalars(select(ModelRun.id).join(Model).where(Model.enabled.is_(False))).all())
+    return [{**layer_to_dict(l), "superseded": l.run_id in old_runs}
+            for l in db.scalars(q.order_by(Layer.created_at)).all()]
 
 
 @router.get("/layers/{layer_id}", tags=["catalog"])

@@ -19,6 +19,7 @@ export type CatalogLayer = {
   name: string;
   format: "cog" | "pmtiles";
   run_id: string | null;
+  superseded?: boolean; // made by a model that is now only a backup
   aoi_id: string | null;
   bounds: [number, number, number, number] | null;
   min_zoom: number;

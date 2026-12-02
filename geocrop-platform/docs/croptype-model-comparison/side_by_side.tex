@@ -1,0 +1,8 @@
+\documentclass{article}\usepackage[paperwidth=15.6in,paperheight=5.9in,margin=0.15in]{geometry}\usepackage{graphicx,xcolor,helvet}\renewcommand{\familydefault}{\sfdefault}\pagestyle{empty}\parindent0pt
+\newcommand{\sw}[2]{\textcolor[HTML]{#1}{\rule{12pt}{9pt}} #2\quad}
+\begin{document}\centering\Large
+\begin{tabular}{ccc}\bfseries USDA CDL 2022 (reference)&\bfseries Model: LSTM + InceptionTime&\bfseries Where they agree\\
+\includegraphics[width=4.95in]{figures/cdl.png}&\includegraphics[width=4.95in]{figures/pred.png}&\includegraphics[width=4.95in]{figures/agree.png}\end{tabular}\\[2pt]
+\large\sw{FFA8E3}{Alfalfa}\sw{702600}{Potatoes}\sw{FFD300}{Corn}\sw{DDA50B}{Sweet corn}\sw{A5F58D}{Other hay}\sw{A87000}{Winter wheat}\sw{BA004F}{Apples}\sw{A80000}{Dry beans}\sw{54FF00}{Peas}\sw{FF6666}{Onions}\sw{ECE8DC}{Not cropland}\\[4pt]
+\textbf{Right map:} \sw{3F8F3A}{same crop 45.7\%}\sw{ECE8DC}{both not cropland 39.4\%}\sw{C0392B}{different crop 8.5\%}\sw{F1A900}{model missed cropland 5.3\%}\sw{1E6FA8}{model false cropland 1.1\%}
+\end{document}

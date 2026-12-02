@@ -14,6 +14,43 @@ QUALITATIVE = [
 
 NAMED = {
     "cropland_default": {1: ("#3f8f3a", "Cropland"), 2: ("#d8c79a", "Non-cropland")},
+    # 34 crop classes of the InceptionTime model (position in classes.json + 1), CDL-style colours
+    "croptype_cdl34": {
+        1: ("#267000", "Soybeans"),
+        2: ("#ffd300", "Corn"),
+        3: ("#a87000", "Winter Wheat"),
+        4: ("#d1ff00", "Canola"),
+        5: ("#ff2626", "Cotton"),
+        6: ("#d8b56b", "Spring Wheat"),
+        7: ("#00a884", "Almonds"),
+        8: ("#ffa8e3", "Alfalfa"),
+        9: ("#896200", "Durum Wheat"),
+        10: ("#bfbf7a", "Fallow/Idle Cropland"),
+        11: ("#ac007c", "Rye"),
+        12: ("#00a8e4", "Rice"),
+        13: ("#a5f58d", "Other Hay/Non Alfalfa"),
+        14: ("#702600", "Potatoes"),
+        15: ("#54ff00", "Peas"),
+        16: ("#00ff8c", "Pistachios"),
+        17: ("#f2a377", "Tomatoes"),
+        18: ("#00ddaf", "Lentils"),
+        19: ("#ffd37f", "Dbl Crop WinWht/Corn"),
+        20: ("#dda50b", "Sweet Corn"),
+        21: ("#a80000", "Dry Beans"),
+        22: ("#ba004f", "Apples"),
+        23: ("#704489", "Grapes"),
+        24: ("#e2007c", "Barley"),
+        25: ("#70a500", "Peanuts"),
+        26: ("#a05989", "Oats"),
+        27: ("#ffff00", "Sunflower"),
+        28: ("#707000", "Dbl Crop WinWht/Soybeans"),
+        29: ("#b2ffde", "Sod/Grass Seed"),
+        30: ("#d69ebc", "Triticale"),
+        31: ("#e8be5f", "Dbl Crop Oats/Corn"),
+        32: ("#ff6666", "Onions"),
+        33: ("#8099ff", "Chick Peas"),
+        34: ("#969696", "Other crops"),
+    },
 }
 
 CONTINUOUS = {

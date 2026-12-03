@@ -27,8 +27,6 @@ from model_registry.colormaps import style_for_output
 from model_registry.raster_io import to_cog
 from model_registry.graph import PlanError
 
-MAX_BANDS = 80   # up to the 77-band monthly composite (7 months x 11) used by the LSTM cropland model
-
 
 def _now():
     return datetime.now(timezone.utc)
@@ -75,9 +73,9 @@ def ingest_upload(job_id: str, upload_id: str, model_keys: list[str], location: 
                 raise ValueError("The file could not be read as a GeoTIFF. Upload a georeferenced .tif image.")
             if not info["crs"]:
                 raise ValueError("The image has no coordinate reference system, so it cannot be placed on the map.")
-            if not 3 <= info["band_count"] <= MAX_BANDS:
-                raise ValueError(f"The image has {info['band_count']} bands. Expected a Sentinel-2 stack: the 77-band "
-                                 "monthly composite (April-October x 11) or B2, B3, B4, B8, B11, B12 (+ NDVI).")
+            if info["band_count"] != MONTHLY_COMPOSITE_BANDS:
+                raise ValueError(f"The image has {info['band_count']} bands. GeoCrop needs the 77-band monthly Sentinel-2 "
+                                 "composite (April-October x 11 values). Build it with tools/build_composite_stac.py.")
             _set(db, job, 0.12, "Image is valid", "Validate image", "done")
 
             _set(db, job, 0.15, "Aligning to the model grid (EPSG:5070, 30 m)", "Convert to cloud-optimized GeoTIFF")

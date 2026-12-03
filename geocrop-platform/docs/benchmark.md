@@ -1,6 +1,6 @@
 # Tile benchmark
 
-Layer: Crop type (Random Forest), zoom 12, measured through nginx on this machine.
+Layer: Crop type (previous Random Forest result, October 2026), zoom 12, measured through nginx on this machine.
 
 | Measure | Old prototype (GeoJSON) | New (COG tiles via TiTiler) |
 |---|---|---|

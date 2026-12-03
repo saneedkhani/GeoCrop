@@ -23,7 +23,7 @@ function send(url: string, body: Blob | FormData, onProgress: (f: number) => voi
 }
 
 const sourceName: Record<string, string> = {
-  sentinel2_composite: "Sentinel-2 composite", sentinel2_upload: "Uploaded image",
+  sentinel2_upload: "Uploaded image",
   sentinel2_monthly_2022: "Sentinel-2 monthly composite 2022 (77 bands)",
 };
 
@@ -112,7 +112,7 @@ export function AnalyzeForm({ onStarted }: { onStarted: (jobId: string) => void 
           onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={onDrop}>
           <span className="icon-tile"><Icon name="image" size={22} /></span>
           <p><strong>Click to browse</strong> or drag a file here</p>
-          <div className="hints"><span>GeoTIFF (.tif, .tiff)</span><span>Bands B2, B3, B4, B8, B11, B12 (+ NDVI)</span><span>Up to 500 MB</span></div>
+          <div className="hints"><span>GeoTIFF (.tif, .tiff)</span><span>77-band monthly composite (April to October)</span><span>Up to 500 MB</span></div>
           <input ref={fileInput} id="file" type="file" accept=".tif,.tiff" hidden onChange={(e) => pick(e.target.files?.[0])} />
         </div>
         {file && (

@@ -17,20 +17,19 @@ This repository is the **working demo of the GeoCrop architecture** and the foun
 | Jobs | Celery workers, Redis broker |
 | Storage | MinIO (S3 API) |
 | Edge | Nginx (SPA, API proxy, tile cache with immutable headers) |
-| Models | Plug-in registry (`backend/model_registry/`), scikit-learn Random Forests for cropland and crop type |
+| Models | Plug-in registry (`backend/model_registry/`), LSTM for cropland and InceptionTime for crop type (PyTorch, CPU) |
 
 Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Run it
 
-Requirements: Docker with Compose, Python 3.11+ on the host (for data preparation), and the old prototype's `fast_shared/` folder for the AOI 1 data.
+Requirements: Docker with Compose, and the `data/` folder from a teammate (AOI 1 composite, CDL and the trained models; too large for git). `make data` lists what is missing.
 
 ```bash
 cp .env.example .env              # optional: set VITE_BASEMAP_MODE=provider and VITE_BASEMAP_KEY
-make venv                         # host Python env for ml/ and tools/
-make data                         # copy AOI 1, train both models, build COGs and PMTiles (~3 min)
+make data                         # check that the inputs and models are in ./data
 make up                           # build and start every service
-make seed                         # load AOI 1 layers, runs and statistics
+make seed                         # load AOI 1, run both models, build field regions (~2 min)
 ```
 
 Open **http://localhost:8080**. The app opens on the home page without sign-in (set `AUTH_REQUIRED=true` and `VITE_AUTH_REQUIRED=true` to require it).
@@ -56,10 +55,9 @@ Copy `backend/model_registry/builtin/example_ndvi`, change the manifest, write `
 backend/        FastAPI app, Celery workers, model registry, Alembic, tests
 tiles/          TiTiler-based tile service
 web/            React app + nginx config
-ml/             training scripts (extended copies of the prototype's)
-tools/          COG conversion, boundary PMTiles, benchmark
+tools/          build_composite_stac.py (77-band input for any area and year), COG conversion, benchmark
 infra/          MinIO init, nginx reference config
-scripts/        data fetch
+scripts/        data check
 docs/           architecture, status, upgrade path, demo script
 data/           (gitignored) inputs, trained models, results
 ```

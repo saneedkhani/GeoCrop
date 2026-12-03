@@ -44,15 +44,14 @@ Full description: [`geocrop-platform/docs/ARCHITECTURE.md`](geocrop-platform/doc
 
 ## Quick start
 
-Requirements: Docker with Compose; Python 3.11+ on the host (for data preparation).
+Requirements: Docker with Compose, and the `data/` folder from the team (see below).
 
 ```bash
 cd geocrop-platform
 cp .env.example .env
-make venv        # host Python env for ml/ and tools/
-make data        # needs the AOI 1 input files, see below (~3 min)
+make data        # check that the inputs and models are in ./data
 make up          # build and start all services
-make seed        # load AOI 1 layers, runs and statistics
+make seed        # load AOI 1, run both models, build field regions (~2 min)
 ```
 
 Open **http://localhost:8080** (API docs at `/api/docs`).
@@ -61,11 +60,10 @@ Daily use: `make up` / `make down`. Other targets: `make ps`, `make logs`, `make
 
 ### Data and model files are not in git
 
-The satellite imagery, CDL labels and trained models are large (about 1.7 GB) and are gitignored.
-To run the platform you need either:
+The satellite imagery, CDL labels and trained models are not in git. Get the `geocrop-platform/data/` folder
+(about 0.2 GB) from the team; `make data` lists anything missing.
 
-- the `fast_shared/` input folder from the prototype work (used by `make data`), or
-- the prepared `geocrop-platform/data/` folder shared by the team.
+The platform accepts one kind of image: the **77-band monthly Sentinel-2 composite** (April to October x 11 values).
 
 ## Plug in a new model
 
@@ -89,10 +87,10 @@ Copy `geocrop-platform/backend/model_registry/builtin/example_ndvi`, edit the ma
 The cropland model is a class-weighted **LSTM** (Gajardo 2023 / Kerner 2020), selected from 18 model variants.
 It reads a 77-band monthly Sentinel-2 composite (April to October, 10 bands + NDVI per month) and scored a mean
 balanced accuracy of **0.865** on US areas it had never seen (leave-one-area-out over 8 areas). The model file is
-98 KB and runs on CPU. The previous Random Forest is kept as a disabled backup plug-in (`cropland_rf_legacy`).
+98 KB and runs on CPU.
 Comparison on AOI 1: [`docs/cropland-model-comparison/`](geocrop-platform/docs/cropland-model-comparison/).
 
-Build the 77-band input for any area with `build_composite_stac.py` (free Earth Search data), then upload it in
+Build the 77-band input for any area with `geocrop-platform/tools/build_composite_stac.py` (free Earth Search data), then upload it in
 Analyze Imagery.
 
 ## Crop-type model
@@ -100,7 +98,7 @@ Analyze Imagery.
 The crop-type model is **InceptionTime** (158,050 parameters, 0.67 MB, CPU), from
 [CroptypeModel](https://github.com/saneedkhani/CroptypeModel): the lightest model statistically tied with the best (TempCNN).
 It reads the same 77-band composite as the cropland model and predicts 33 crops plus "Other crops", only where the
-cropland model says cropland. The previous Random Forest is kept as a disabled backup plug-in (`croptype_rf_legacy`).
+cropland model says cropland.
 
 | Test | Accuracy | Macro-F1 |
 |---|---|---|
@@ -108,7 +106,7 @@ cropland model says cropland. The previous Random Forest is kept as a disabled b
 | Areas never seen (Test B, mean) | 60.1% | 0.333 |
 | AOI 1 against CDL 2022, 14 classes (AOI 1 is inside the training area) | 81.1% | 0.750 |
 
-The previous Random Forest scores 26.1% on the same 2022 file. Report and maps:
+The earlier Random Forest (now removed) scored 26.1% on the same 2022 file. Report and maps:
 [`docs/croptype-model-comparison/`](geocrop-platform/docs/croptype-model-comparison/).
 
 Before this, eleven crop-type models were compared on two US areas (AOI 1 eastern Washington, AOI 2 North Dakota) with a

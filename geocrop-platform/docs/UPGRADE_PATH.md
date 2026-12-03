@@ -4,7 +4,7 @@ The demo is built to be upgraded in place. Each row says what is demo-grade toda
 
 | Area | Today | Upgrade | Touches |
 |---|---|---|---|
-| Models | Random Forests trained on AOI 1 only, random pixel split | Multi-AOI training with spatial hold-out, stored metrics per version | `ml/`, new model folders |
+| Models | LSTM and InceptionTime trained on 8 US areas, 2022 | Multi-AOI training with spatial hold-out, stored metrics per version | new model folders |
 | Boundary model | Registered stub; demo layer is regions of one predicted crop | Real boundary model writing COG or polygons, then PMTiles | `model_registry/builtin/boundary/` |
 | Yield model | Registered stub | Model trained with USDA NASS yield history | `model_registry/builtin/yield_/` |
 | Input formats | Stacked Sentinel-2 GeoTIFF (6 or 7 bands) | `.SAFE` reader, cloud mask (SCL), multi-date composites | `workers/tasks.py` ingest step |

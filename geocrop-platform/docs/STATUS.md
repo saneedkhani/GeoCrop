@@ -4,10 +4,10 @@ Kept honest on purpose. Nothing marked "stub" produces data.
 
 | Area | Status | Detail |
 |---|---|---|
-| Cropland model | **Real** | Random Forest (200 trees, depth 12) trained on Sentinel-2 + USDA CDL for AOI 1. Held-out accuracy 0.93 on a random 80/20 pixel split (optimistic: same area, spatial leakage likely). Runs live in the worker on any 6 or 7-band Sentinel-2 GeoTIFF. |
-| Crop type model | **Real** | Random Forest (300 trees, depth 16, balanced), 13 crops + "Other crop". Held-out accuracy 0.56, macro F1 0.51, same caveat. Model file is 1.5 GB, so a run takes extra seconds to load it. |
+| Cropland model | **Real** | LSTM on a 77-band monthly composite. Leave-one-area-out balanced accuracy 0.865 (8 US areas). |
+| Crop type model | **Real** | InceptionTime, 34 classes. Accuracy 0.852 on new fields in the 8 areas, 0.601 in an area never seen. |
 | Boundary model | **Stub** | Registered, returns "not available". |
-| Field regions layer | **Demo-grade** | Same-class regions of the crop-type raster (at least 25 pixels), vectorized to PMTiles. Not a boundary model. 2,433 regions, also stored in PostGIS `field`. |
+| Field regions layer | **Demo-grade** | Same-class regions of the crop-type raster (at least 25 pixels), vectorized to PMTiles. Not a boundary model. 2,243 regions on AOI 1, also stored in PostGIS `field`. |
 | Yield model | **Stub** | Registered, returns "not available". |
 | NDVI example model | **Real (template)** | The plug-in template; computes NDVI on any image. |
 | Tiles | **Real** | COG + TiTiler/rio-tiler, versioned immutable URLs, nginx cache. |
@@ -18,8 +18,8 @@ Kept honest on purpose. Nothing marked "stub" produces data.
 | Auth | **Demo-grade** | Sign-in is off by default (`AUTH_REQUIRED=false`, `VITE_AUTH_REQUIRED=false`): the app opens straight to the map as the guest (`demo`) account, and "Sign in" stays available. Set both to `true` to require sign-in. Email/password + JWT; identity provider is the upgrade. |
 | Tile access control | **Demo-grade** | Catalog is per user; tile URLs themselves are not authenticated. Signed tile tokens are the upgrade. |
 | Basemap | **Fallback by default** | Keyless OpenStreetMap until `VITE_BASEMAP_MODE=provider` and `VITE_BASEMAP_KEY` are set. Shown on screen. |
-| Upload formats | **Partial** | Georeferenced GeoTIFF with Sentinel-2 bands B2, B3, B4, B8, B11, B12 (+ NDVI), reflectance × 10,000. `.SAFE` and cloud masking are not done. |
-| Geography | **Limited** | Models are valid for AOI 1 (Columbia Basin, WA). The model cards say so. |
+| Upload formats | **Partial** | 77-band monthly Sentinel-2 composite (April-October x 11 values, int16). Other images are refused. Band order and scaling are not checked. |
+| Geography | **Limited** | Models are validated for 8 US areas, April-October 2022. |
 
 ## Verified end to end (this machine)
 

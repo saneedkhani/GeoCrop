@@ -31,7 +31,12 @@ export type CatalogLayer = {
   created_at: string | null;
 };
 
-export type JobStep = { name: string; status: "pending" | "running" | "done" | "skipped" | "failed" };
+export type JobStep = {
+  name: string;
+  status: "pending" | "running" | "done" | "skipped" | "failed";
+  started_at?: string;
+  finished_at?: string;
+};
 export type Job = {
   id: string;
   kind: string;

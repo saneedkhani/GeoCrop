@@ -51,12 +51,18 @@ def _set(db, job: Job, progress: float | None = None, message: str | None = None
         job.message = message
     if step:
         steps = [dict(s) for s in (job.steps or [])]
-        for s in steps:
-            if s["name"] == step:
-                s["status"] = step_status
-                break
-        else:
-            steps.append({"name": step, "status": step_status})
+        target = next((s for s in steps if s["name"] == step), None)
+        if target is None:
+            target = {"name": step}
+            steps.append(target)
+        target["status"] = step_status
+        # Step timestamps (ISO, UTC) so the web app can show how long each step took.
+        now = _now().isoformat()
+        if step_status == "running":
+            target.setdefault("started_at", now)
+        elif step_status in ("done", "failed", "skipped"):
+            target.setdefault("started_at", now)
+            target["finished_at"] = now
         job.steps = steps
     if status:
         job.status = status

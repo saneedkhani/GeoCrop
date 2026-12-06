@@ -16,6 +16,7 @@ type Props = {
  *  Closing only hides it, so an upload or a running job keeps its state. */
 export default function AnalyzeModal({ open, onClose, onStarted, onViewResults }: Props) {
   const [jobId, setJobId] = useState<string | null>(null);
+  const [uploadMs, setUploadMs] = useState<number | undefined>();
   const { data: job } = useJob(jobId ?? undefined);
 
   useEffect(() => {
@@ -41,12 +42,12 @@ export default function AnalyzeModal({ open, onClose, onStarted, onViewResults }
         </div>
         <div className="modal-body">
           {jobId ? (
-            <JobProgress jobId={jobId} actions={<>
+            <JobProgress jobId={jobId} uploadMs={uploadMs} actions={<>
               <button className="btn-primary" onClick={() => { setJobId(null); onViewResults(); }}>View on Live Map</button>
               <button className="btn-secondary" onClick={() => setJobId(null)}>Analyze another image</button>
             </>} />
           ) : (
-            <AnalyzeForm onStarted={(id) => { setJobId(id); onStarted?.(id); }} />
+            <AnalyzeForm onStarted={(id, ms) => { setJobId(id); setUploadMs(ms); onStarted?.(id); }} />
           )}
         </div>
       </div>

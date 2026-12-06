@@ -1,8 +1,9 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, type ReactNode } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { api, type Job } from "../api/client";
 import Icon from "../components/Icon";
+import { clock, duration, useNow } from "../api/time";
 
 const label: Record<string, string> = { queued: "Queued", running: "Processing", done: "Complete", failed: "Failed" };
 
@@ -30,12 +31,13 @@ export const jobTitle = (job?: Job) =>
 export default function Processing() {
   const { jobId } = useParams();
   const { data: job } = useJob(jobId);
+  const uploadMs = (useLocation().state as { uploadMs?: number } | null)?.uploadMs;
   return (
     <div className="page-center">
       <span className="icon-tile"><Icon name="activity" size={22} /></span>
       <h1>{jobTitle(job)}</h1>
       <p>{job?.message ?? "Preparing…"}</p>
-      <JobProgress jobId={jobId!} actions={<>
+      <JobProgress jobId={jobId!} uploadMs={uploadMs} actions={<>
         <Link to="/map" className="btn-primary">View on Live Map</Link>
         <Link to="/analyze" className="btn-secondary">Analyze another image</Link>
       </>} />
@@ -44,8 +46,12 @@ export default function Processing() {
 }
 
 /** Live progress of one processing job. Used by the Processing page and the Live Map pop-up. */
-export function JobProgress({ jobId, actions }: { jobId: string; actions: ReactNode }) {
+export function JobProgress({ jobId, uploadMs, actions }: { jobId: string; uploadMs?: number; actions: ReactNode }) {
   const { data: job, error } = useJob(jobId);
+  const finished = !!job && ["done", "failed"].includes(job.status);
+  const now = useNow(!!job && !finished);
+  const t = (iso?: string | null) => (iso ? Date.parse(iso) : NaN);
+  const totalMs = job ? (finished && job.finished_at ? t(job.finished_at) : now) - t(job.created_at) : 0;
   const tone = job?.status === "done" ? "" : job?.status === "failed" ? "danger" : "warn";
   return (
     <div className="card upload-card">
@@ -57,12 +63,23 @@ export function JobProgress({ jobId, actions }: { jobId: string; actions: ReactN
             <span className="small faint">{Math.round(job.progress * 100)}%</span>
           </div>
           <div className="progress"><div style={{ width: `${job.progress * 100}%` }} /></div>
+          <div className="job-timer" aria-live="off">
+            <span className="icon-inline"><Icon name="activity" size={14} /></span>
+            {finished ? <>Processing time <strong>{duration(totalMs)}</strong></> : <>Elapsed <strong>{clock(totalMs)}</strong></>}
+            {uploadMs !== undefined && <span className="faint">Upload {duration(uploadMs)}</span>}
+            {finished && uploadMs !== undefined && <span className="faint">Total {duration(uploadMs + totalMs)}</span>}
+          </div>
           <ol className="steps-list">
             {job.steps.map((s) => (
               <li key={s.name} className={`step-row ${s.status}`}>
                 <span className="step-icon">{s.status === "done" ? <Icon name="check" size={13} /> : s.status === "failed" ? <Icon name="x" size={13} /> : null}</span>
                 {s.name}
-                <span className="state">{s.status}</span>
+                <span className="state">
+                  {s.started_at && s.finished_at && s.status !== "skipped" && t(s.finished_at) - t(s.started_at) >= 50
+                    ? `${duration(t(s.finished_at) - t(s.started_at))} · ` : ""}
+                  {s.status === "running" && s.started_at ? `${clock(now - t(s.started_at))} · ` : ""}
+                  {s.status}
+                </span>
               </li>
             ))}
           </ol>

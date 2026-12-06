@@ -1,0 +1,13 @@
+{"label":"A old code","r":{"img": "/c/abrun/old/img.cog.tif", "cropland": 11.84, "croptype": 40.29}}
+{"label":"B new code, old settings","r":{"img": "/c/abrun/old/img.cog.tif", "cropland": 10.65, "croptype": 40.47}}
+{"label":"#3 small batches","r":{"img": "/c/abrun/old/img.cog.tif", "cropland": 6.98, "croptype": 34.81}}
+{"label":"#4 parallel workers","r":{"img": "/c/abrun/old/img.cog.tif", "cropland": 7.71, "croptype": 27.14}}
+{"label":"#5 read-ahead pipeline","r":{"img": "/c/abrun/old/img.cog.tif", "cropland": 7.67, "croptype": 27.29}}
+{"label":"#7 shared features","r":{"img": "/c/abrun/old/img.cog.tif", "cropland": 7.77, "croptype": 26.75}}
+{"label":"A old code","r":{"img": "/c/abrun/old/img.cog.tif", "cropland": 12.19, "croptype": 43.45}}
+{"label":"B new code, old settings","r":{"img": "/c/abrun/old/img.cog.tif", "cropland": 11.78, "croptype": 52.99}}
+{"label":"#3 small batches","r":{"img": "/c/abrun/old/img.cog.tif", "cropland": 7.2, "croptype": 35.37}}
+{"label":"#4 parallel workers","r":{"img": "/c/abrun/old/img.cog.tif", "cropland": 7.8, "croptype": 27.83}}
+{"label":"#5 read-ahead pipeline","r":{"img": "/c/abrun/old/img.cog.tif", "cropland": 8.0, "croptype": 28.15}}
+{"label":"#7 shared features","r":{"img": "/c/abrun/old/img.cog.tif", "cropland": 8.03, "croptype": 27.2}}
+DONE

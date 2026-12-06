@@ -97,6 +97,28 @@ def preprocess_to_model_grid(src_path: str, dst_path: Path, keep_integer: bool =
     return dst_path
 
 
+def ingest_to_cog(src_path: str, dst_path: Path, keep_integer: bool = False) -> Path:
+    """Reproject onto the model grid (EPSG:5070, 30 m, bilinear) and write the COG in ONE pass.
+
+    Same result as preprocess_to_model_grid + to_cog, but the warped pixels stream straight into the COG writer
+    (a GDAL warped VRT) instead of being written and compressed twice."""
+    from rasterio.vrt import WarpedVRT
+    from model_registry.raster_io import to_cog
+    with rasterio.open(src_path) as src:
+        if src.crs is None:
+            raise ValueError("The image has no coordinate reference system, so it cannot be placed on the map.")
+        integer = keep_integer and np.issubdtype(np.dtype(src.dtypes[0]), np.integer)
+        nodata = (src.nodata if src.nodata is not None else -32768) if integer else np.nan
+        dst_transform, w, h = calculate_default_transform(
+            src.crs, TARGET_CRS, src.width, src.height, *src.bounds, resolution=TARGET_RES)
+        with WarpedVRT(src, crs=TARGET_CRS, transform=dst_transform, width=w, height=h,
+                       resampling=Resampling.bilinear, src_nodata=src.nodata, nodata=nodata,
+                       dtype=src.dtypes[0] if integer else "float32", warp_mem_limit=512,
+                       warp_extras={"NUM_THREADS": "ALL_CPUS"}) as vrt:
+            to_cog(vrt, dst_path, categorical=False)
+    return dst_path
+
+
 def extract_bands(src_path: str | Path, dst_path: Path, bands: tuple[int, ...]) -> Path:
     """Copy a few bands (1-based) into a new GeoTIFF, e.g. a 3-band display copy of a 77-band composite."""
     with rasterio.open(src_path) as src:

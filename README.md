@@ -28,6 +28,21 @@ for a single area; the platform sends only the map tiles in view.
 | Upload to map | preview only, no model run | **57 s** |
 | Stored result | 43.3 MB GeoJSON | 222 KB GeoTIFF |
 
+## Parallel computing and efficiency
+
+Measured on a 4-core laptop, full AOI 1 run (cropland + crop type + NDVI):
+
+| Measure | Before | After |
+|---|---|---|
+| One full run | 57-63 s | **37.5-38 s** (1.6x) |
+| Two runs at once | 101 s | **74.5 s** |
+| First view of a new result | 484 ms | **7 ms** (tiles pre-generated in parallel) |
+| Image preparation (one-pass COG, ZSTD) | 20.1 s | **7.1 s** |
+
+Techniques: parallel block inference (worker threads over image blocks), task parallelism between independent models,
+parallel tile prewarming, a multi-process tile server and Celery workers that scale out to more machines. Results for
+every step: [`docs/performance-optimization/`](geocrop-platform/docs/performance-optimization/).
+
 ## Architecture in one picture
 
 ```

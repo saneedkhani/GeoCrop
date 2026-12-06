@@ -50,7 +50,7 @@ Edge & Nginx & Serves the built app; proxies the API; caches tiles with immutabl
 API service & FastAPI, Pydantic, SQLAlchemy 2, GeoAlchemy2, PyJWT, bcrypt & REST API v1: health, auth, areas, models, layers, fields, point query, statistics, uploads, runs, jobs.\\
 Tile service & TiTiler / rio-tiler (FastAPI), 4 processes & \code{/tiles/{layer}/{version}/{z}/{x}/{y}.png}; reads only needed COG blocks; applies the server-side style; optional crop filter.\\
 Workers & Celery & Ingest (validate 77 bands, reproject and write the COG in one pass), model runs through the registry (independent models in parallel), statistics, layer publishing, progress, tile pre-generation.\\
-Model registry & Python package with YAML manifests; PyTorch (CPU) & Discovers models, resolves dependencies, runs tasks with a common context; built-in cropland (LSTM), crop type (InceptionTime), NDVI index, boundary and yield placeholders; \code{parallel.py} runs image blocks in parallel.\\
+Model registry & Python package with YAML manifests; PyTorch (CPU) & Discovers models, resolves dependencies, runs tasks with a common context; built-in cropland (LSTM), crop type (InceptionTime), NDVI index and yield placeholder (a field-boundary placeholder is still registered in the code but is no longer planned); \code{parallel.py} runs image blocks in parallel.\\
 Spatial database & PostgreSQL 16 + PostGIS 3.4, Alembic & Catalogue of users, areas, uploads, images, models, runs, layers, statistics, field regions, jobs.\\
 Job broker & Redis 7 & Celery broker and result backend.\\
 Object storage & MinIO (S3 API) & Uploads, COG imagery and results, PMTiles; anonymous read only for vector tiles.\\

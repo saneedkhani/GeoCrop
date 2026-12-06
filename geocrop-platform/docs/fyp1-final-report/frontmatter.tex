@@ -50,9 +50,9 @@ Both read the same 77-band monthly Sentinel-2 composite (April to October), are 
 0.67~MB) and run on CPU. On AOI~1 the new crop-type model agrees with the USDA Cropland Data Layer
 on 81.1\% of cropland pixels, against 26.1\% for the previous model on the same input. Parallel
 computing and efficiency techniques (parallel block inference, task parallelism between models,
-parallel tile pre-generation, a multi-process tile server and one-pass COG writing) reduced a full
+parallel tile pre-generation, a multi-process tile server and one-pass COG writing) reduced a
 new AOI~1 upload from 77.5--83.3~s to 44.4--52.9~s and the first view of a new result from about 0.6~s to 7~ms, with
-identical outputs. FYP-2 will add field-boundary and yield models, server-side composite building,
+identical outputs. FYP-2 will add yield estimation (model research, selection and integration), server-side composite building,
 a usability study and deployment.}
 
 % ------------------------------------------------------------------ Acknowledgments
@@ -121,7 +121,7 @@ only for U.S. areas in the April--October 2022 season and are much weaker in uns
 (crop type); the 77-band input must be built from many Sentinel-2 scenes, which took about 7 hours on
 a home connection; a usability study and the eight-layer test are still open.
 
-\textbf{Remaining work (FYP-2).} Field-boundary and yield models, server-side composite building
+\textbf{Remaining work (FYP-2).} Yield estimation in Iteration 3 (model research, selection and integration); server-side composite building
 for a chosen area and year, a usability study, cross-year testing, hardening and cloud deployment.
 
 % ------------------------------------------------------------------ Abbreviations

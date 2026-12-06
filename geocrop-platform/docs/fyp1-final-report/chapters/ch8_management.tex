@@ -28,8 +28,8 @@
   \item Server-side composite building for a chosen area and year (removes the 7-hour home-network
         bottleneck).
   \item Usability study with users; eight-layer test; CDL confidence rule; multi-image upload.
-  \item Field-boundary model and boundary/area validation (IoU, area error, acreage against NASS).
-  \item Yield data and yield model ($R^2$, RMSE, MAE).
+  \item Yield estimation (Iteration 3): model research, selection and integration ($R^2$, RMSE, MAE).
+  \item Area check of the cropland and crop-type layers against NASS acreage.
   \item Cross-year test (e.g.\ 2023 with native 30~m CDL); hardening (signed tile access, required
         sign-in, input checks of band order and scaling), deployment and final evaluation.
 \end{itemize}
@@ -203,8 +203,8 @@ Team time and coordination & Medium & Two tracks with one plug-in contract; iter
   \item The only input is the 77-band composite, built by a script; building it took about 7 hours on a
         home connection. Band order and scaling of uploads are not checked automatically.
   \item GeoCrop maps a completed season; it does not show the current state of a field.
-  \item Field regions are derived from the crop-type map, not from a boundary model; yield is not
-        implemented.
+  \item Field regions are derived from the crop-type map (regions of one class), not drawn
+        parcel by parcel; yield is not implemented.
   \item Usability has not been tested with users; the eight-layer test has not been run.
   \item Tile URLs are not individually authorised; the system runs on one host, and the tile load test
         covered up to 32 simultaneous users.

@@ -242,6 +242,10 @@ crop (8.5\%), orange = cropland missed (5.3\%), blue = false cropland (1.1\%).}
 A thread-scaling test of crop-type inference showed 1.6$\times$ with 2 threads, 2.2$\times$ with 4 and
 no further gain with 8 (Figure~\ref{fig:it2scaling}), matching the four physical cores.
 
+\textbf{Conditions.} All timings in this section were measured with the laptop on its charger and
+the Performance power profile. On battery the firmware holds the CPU at about 2.0~GHz under load, and
+the same upload then took 81--87~s on the new version, so the demonstration is run on the charger.
+
 \textbf{Method.} Because the laptop's speed varied with temperature and battery, model steps were
 measured as A/B runs: old and new code alternating in fresh processes, two repeats each. Every
 technique has a setting, so its effect can be switched off. Output equality was checked for every
@@ -263,8 +267,8 @@ code, and the one-pass COG is identical to the two-step one.
 7 & Crop type reuses cropland's prepared features & Avoid duplicate work & 27.7~s & 27.0~s & $-$0.7~s\\
 3--7 & All model steps (cropland / crop type) & & \textbf{12.0 / 41.9~s} & \textbf{7.9 / 27.0~s} & \textbf{1.5$\times$ / 1.55$\times$}\\
 6 & Independent models run together (NDVI with cropland) & Task parallelism & about 4.7~s extra & 2.3~s extra & half hidden\\
-8 & Threads matched to cores when 2 jobs run & Thread budgeting & 101.0~s (2 jobs) & 74.5~s & 1.36$\times$\\
-9 & Zoom 8--13 tiles requested in parallel after publishing & Embarrassingly parallel prefetch & 484~ms first view & 7~ms & 69$\times$ (16~s background, 948 tiles)\\
+8 & Threads matched to cores when 2 jobs run & Thread budgeting & 117.2~s (2 uploads) & 88.8~s & 1.32$\times$\\
+9 & Zoom 8--13 tiles requested in parallel after publishing & Embarrassingly parallel prefetch & 580--708~ms first view & 7~ms & about 90$\times$ (16--24~s in the background)\\
 10 & Tile server: 4 processes, 512~MB GDAL cache, HTTP/2, merged range reads & Multi-process & 73.6 tiles/s, p95 820~ms (32 users) & 103.4 tiles/s, p95 535~ms & +40\% throughput\\
 11 & Second worker container & Distributed workers (queue) & 166~s (4 jobs) & 158~s & no gain on one laptop\\
 \bottomrule
@@ -288,9 +292,9 @@ reported as ``no gain'' rather than as a speed-up.
 \midrule
 AC-1 & Outputs unchanged by every optimisation & 100\% identical pixels & Cropland and crop type 100\% identical (TC-18); one-pass COG identical (TC-19) & Met\\
 AC-2 & Each technique faster than before (A/B runs, same input) & Lower time than before & Faster: \#2, 3, 4 (crop type), 6, 7, 8, 9, 10. No gain: \#4 (cropland), 5, 11 & Partly\\
-AC-3 & Full AOI~1 run (cropland, crop type, NDVI) & $<$2~min (NFR-P4) and faster than before & 37.5--38~s (was 57.4--62.6~s) & Met\\
-AC-4 & Two runs at the same time & Faster than before & 74.5~s (was 101.0~s) & Met\\
-AC-5 & First view of a new result & $<$1~s & 7~ms (was 484~ms) & Met\\
+AC-3 & New file upload of AOI~1 to results on the map (cropland, crop type) & $<$2~min (NFR-P4) and faster than before & 44.4--52.9~s (was 77.5--83.3~s) & Met\\
+AC-4 & Two uploads at the same time & Faster than before & 88.8~s (was 117.2~s) & Met\\
+AC-5 & First view of a new result & $<$1~s & 7~ms (was 580--708~ms) & Met\\
 AC-6 & Tile service under 32 simultaneous users (uncached) & Higher throughput, lower p95 than before & 103.4 tiles/s (was 73.6); p95 535~ms (was 820) (TC-21) & Met\\
 AC-7 & Storage and memory & Not larger than before & 77-band image 230~MB (was 282); crop-type stage about 1~GB & Met\\
 AC-8 & Every technique can be switched off & One setting each & Environment variables in \code{parallel.py} and the compose file & Met\\
@@ -318,35 +322,48 @@ excluded by the team's decision; every upload is still reprojected. Cached tiles
 \end{tikzpicture}\hfill
 \begin{tikzpicture}
 \begin{axis}[ybar, width=0.5\textwidth, height=5cm, bar width=9pt, ylabel={Seconds}, ymin=0,
-  symbolic x coords={one job, two jobs}, xtick=data, enlarge x limits=0.5,
-  legend style={font=\scriptsize, at={(0.02,0.98)}, anchor=north west}, title={\small Full AOI~1 run (live system)},
+  symbolic x coords={one upload, two uploads}, xtick=data, enlarge x limits=0.5, ymax=175,
+  legend style={font=\scriptsize, at={(0.02,0.98)}, anchor=north west}, title={\small New file upload, AOI~1 (live system)},
   nodes near coords, nodes near coords style={font=\scriptsize}]
-\addplot[fill=red!45] coordinates {(one job,60) (two jobs,101)};
-\addplot[fill=green!55!black] coordinates {(one job,38) (two jobs,74.5)};
+\addplot[fill=red!45] coordinates {(one upload,79.3) (two uploads,117.2)};
+\addplot[fill=green!55!black] coordinates {(one upload,44.6) (two uploads,88.8)};
 \legend{before, after}
 \end{axis}
 \end{tikzpicture}
-\caption{Left: thread scaling stops near the 4 physical cores (Amdahl's law). Right: end-to-end
-time before and after (one job: 57--63~s before, 37.5--38~s after).}
+\caption{Left: thread scaling stops near the 4 physical cores (Amdahl's law). Right: new file upload
+to results on the map, before and after (one upload: median of three runs).}
 \label{fig:it2scaling}
 \end{figure}
 
 \begin{table}[htbp]
 \centering\small
-\caption{End to end on the live system (AOI 1: cropland, crop type and NDVI, published)}
+\caption[New file upload on the live system, before and after]{New file upload on the live system, before and after: the AOI~1 77-band composite
+(180~MB) uploaded through the Analyze pop-up with cropland and crop type selected. Three runs per version,
+old and new alternating; range, with the median in brackets.}
 \label{tab:it2e2e}
 \begin{tabular}{lrrr}
 \toprule
-\textbf{Measure} & \textbf{Before} & \textbf{After} & \textbf{Change}\\
+\textbf{Step} & \textbf{Before} & \textbf{After} & \textbf{Change}\\
 \midrule
-One job & 57.4--62.6~s & 37.5--38.0~s & 1.6$\times$\\
-Two jobs at once & 101.0~s & 74.5~s & 1.36$\times$\\
-First view of a new result (24 tiles) & 484~ms & 7~ms & 69$\times$\\
+Upload the file to storage & 0.4--0.6~s & 0.4~s & same\\
+Validate, convert to COG, start models & 21.4--25.3 (23.0)~s & 8.9--10.5 (9.4)~s & 2.4$\times$\\
+Cropland (LSTM) & 12.1--13.3 (12.2)~s & 7.9--10.1 (8.2)~s & 1.5$\times$\\
+Crop type (InceptionTime) & 41.0--46.2 (43.2)~s & 26.6--31.4 (26.6)~s & 1.6$\times$\\
+\textbf{Upload to results on the map} & \textbf{77.5--83.3 (79.3)~s} & \textbf{44.4--52.9 (44.6)~s} & \textbf{1.8$\times$}\\
+Two uploads at the same time & 117.2~s & 88.8~s & 1.32$\times$\\
+First view of the new result (24 tiles) & 580--708 (629)~ms & 7~ms & about 90$\times$\\
 Stored 77-band image & 282~MB & 230~MB & $-$18\%\\
 Imagery tile, median & 552~ms & 43~ms (3-band copy) & 13$\times$\\
 \bottomrule
 \end{tabular}
 \end{table}
+In Table~\ref{tab:it2e2e}, ``before'' is the version just before the parallel changes (commit \code{aa98cd9}, with its tile
+server settings); ``after'' is the current version. Each model time includes publishing its layer. The
+first view was measured 25~s after the job finished, when the background tile pre-generation of the
+new version had completed; the old version has no pre-generation, so its tiles are made on request.
+Re-analysing an image already in GeoCrop skips the conversion step: with cropland, crop type and NDVI
+it went from 57.4--62.6~s to 37.5--38.0~s. Raw results are in
+\code{docs/performance-optimization/upload\_e2e.jsonl} and the script in \code{tools/benchmark\_upload.py}.
 
 \section{Demonstration Evidence}\label{sec:demo2}
 \begin{figure}[htbp]
@@ -377,7 +394,6 @@ Imagery tile, median & 552~ms & 43~ms (3-band copy) & 13$\times$\\
 \section{Iteration Outcome}
 Iteration 2 met objectives 1--4. The platform now runs the models selected on held-out areas and
 blocks, both on one input; on AOI~1 the crop-type map agrees with the CDL on 81.1\% of cropland
-pixels, against 26.1\% for the removed model on the same input. Parallel computing reduced a full run
-from about 60~s to 38~s and the first view of a new result from 484~ms to 7~ms with identical
-outputs, and the measurements show where the laptop limits further gains. Open items moved to FYP-2:
+pixels, against 26.1\% for the removed model on the same input. Parallel computing reduced a new file upload from 77.5--83.3~s to 44.4--52.9~s (to results on the
+map) and the first view of a new result from about 0.6~s to 7~ms with identical outputs, and the measurements show where the laptop limits further gains. Open items moved to FYP-2:
 CDL confidence rule, multi-image upload, the usability study and the eight-layer test.

@@ -24,7 +24,7 @@ performance improvements also have their own acceptance criteria (Table~\ref{tab
 \midrule
 \multirow{6}{*}{Performance} & Map data for one screen & $<$1~MB & 337~KB (met)\\
  & Cold / cached tile latency (median) & $<$300 / $<$50~ms & 28--47 / about 3~ms (met)\\
- & Full AOI run (cropland, crop type, NDVI) & $<$2~min & 37.5--38~s (met)\\
+ & New file upload to results on the map (AOI~1) & $<$2~min & 44.4--52.9~s (met)\\
  & First view of a new result & $<$1~s & 7~ms (met)\\
  & Tile throughput, 32 users, uncached & Above before (73.6/s) & 103.4/s (met)\\
  & Layers usable at once without lag & $\geq$8 & Not measured yet\\
@@ -86,7 +86,7 @@ TC-07 & Statistics of the AOI~1 crop-type layer & Area per class & 34 classes; A
 TC-08 & Point query in a pivot field & Crop and cropland labels & ``Potatoes'' and ``Cropland'' & Pass\\
 TC-09 & Crop filter ``Apples'' (\code{?classes=}) & Only apple pixels & Filtered tile returned (200) & Pass\\
 TC-10 & PMTiles range read with Origin header & 206 with CORS & 206, \code{Access-Control-Allow-Origin} set & Pass\\
-TC-11 & Upload a 77-band composite and run cropland, crop type, NDVI & All steps done, layers listed & Small test file: done in 3.5~s; AOI~1 re-analysis: 37.5--38~s & Pass\\
+TC-11 & Upload the AOI~1 77-band composite (180~MB) with cropland and crop type & All steps done, layers listed, $<$2~min & 44.4--52.9~s over three runs; small test file 3.5~s & Pass\\
 TC-12 & Re-run models on an existing image & Job done, new layers & Done (AOI~1 composite) & Pass\\
 TC-13 & Upload a 7-band image & Rejected with a reason, no area & ``The image has 7 bands. GeoCrop needs the 77-band monthly Sentinel-2 composite\ldots'' & Pass\\
 TC-14 & Rendering benchmark (Iteration 1) & $<$1~MB, $<$300 / $<$50~ms & 337~KB; 47~ms / 1~ms (Table~\ref{tab:benchmark}) & Pass\\

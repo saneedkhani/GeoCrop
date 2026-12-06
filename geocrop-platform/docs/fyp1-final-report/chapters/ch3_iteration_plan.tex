@@ -42,7 +42,7 @@ recorded on the form. The comment has three parts, tracked as M1--M3:
         and after each change with A/B runs; end-to-end runs, first view and a tile load test were
         measured on the live system (Section~\ref{sec:parallel}, Tables~\ref{tab:parallel} and~\ref{tab:it2e2e}).
   \item \textbf{Improvements.} Ten parallel computing and efficiency techniques were implemented and
-        measured (Table~\ref{tab:parallel}); a full AOI~1 run went from about 60~s to 38~s.
+        measured (Table~\ref{tab:parallel}); a new AOI~1 upload now reaches the map in 44.4--52.9~s instead of 77.5--83.3~s.
   \item \textbf{Acceptance criteria.} Explicit criteria with targets were defined for the
         improvements and checked against the measurements (Table~\ref{tab:perfaccept}); the
         performance rows of the evaluation criteria were extended (Table~\ref{tab:evalcriteria}).
@@ -67,10 +67,10 @@ P5 & A single-flow process is not practical. & Separate queued stages; models ru
 P6 & Huge datasets are hard to load and use together. & Only visible tiles are sent (337~KB per screen instead of 43.3~MB). & Done & Table~\ref{tab:benchmark}\\
 P7 & Presentation skills. & Demonstration script on the running system; each member presents their own track. & In progress & Sec.~\ref{sec:demo}\\
 M1 & Mid evaluation: performance evaluation. & Per-step A/B timing, end-to-end runs, first view, tile load test. & Done & Sec.~\ref{sec:parallel}\\
-M2 & Mid evaluation: improvements. & Ten techniques implemented; full run 60~s to 38~s, first view 484~ms to 7~ms. & Done & Table~\ref{tab:parallel}\\
+M2 & Mid evaluation: improvements. & Ten techniques implemented; new file upload 77.5--83.3~s to 44.4--52.9~s, first view about 0.6~s to 7~ms. & Done & Table~\ref{tab:parallel}\\
 M3 & Mid evaluation: proper acceptance criteria for them. & Eight criteria with targets, checked against the measurements; one partly met. & Done & Table~\ref{tab:perfaccept}\\
 S1 & Supervisor: apply parallel computing and show its effect. & Eleven techniques assessed; ten implemented and measured with before/after A/B runs; outputs unchanged. & Done & Sec.~\ref{sec:parallel}\\
-T1 & Team: uploaded images were never analysed. & Background pipeline; AOI~1 run now 38~s. & Done & TC-11\\
+T1 & Team: uploaded images were never analysed. & Background pipeline; a new AOI~1 upload reaches the map in 44.4--52.9~s. & Done & TC-11\\
 T2 & Team: random pixel split overstates accuracy. & Spatial blocks (Iteration 1); held-out blocks and unseen areas for the integrated models. & Done & Sec.~\ref{sec:it2models}\\
 T3 & Team: models will keep changing. & Registry; both models were swapped by plug-in folders only. & Done & TC-03\\
 T5 & Team: integrate the selected models. & LSTM cropland and InceptionTime crop type integrated; old models compared, then removed. & Done & Ch.~\ref{ch:iter2}\\

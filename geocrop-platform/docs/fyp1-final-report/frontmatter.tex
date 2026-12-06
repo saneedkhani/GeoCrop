@@ -51,7 +51,7 @@ Both read the same 77-band monthly Sentinel-2 composite (April to October), are 
 on 81.1\% of cropland pixels, against 26.1\% for the previous model on the same input. Parallel
 computing and efficiency techniques (parallel block inference, task parallelism between models,
 parallel tile pre-generation, a multi-process tile server and one-pass COG writing) reduced a full
-AOI~1 run from about 60~s to 38~s and the first view of a new result from 484~ms to 7~ms, with
+new AOI~1 upload from 77.5--83.3~s to 44.4--52.9~s and the first view of a new result from about 0.6~s to 7~ms, with
 identical outputs. FYP-2 will add field-boundary and yield models, server-side composite building,
 a usability study and deployment.}
 
@@ -104,9 +104,10 @@ proper acceptance criteria for them) was addressed with measured before/after re
 acceptance criteria, seven met and one partly met.
 
 \textbf{Performance.} Parallel block inference, parallel models, parallel tile pre-generation, a
-four-process tile server and one-pass ZSTD COG writing reduced a full AOI~1 run (cropland, crop type
-and NDVI) from 57--63~s to 38~s, two simultaneous runs from 101~s to 74.5~s and the first view of a
-new result from 484~ms to 7~ms. All model outputs are pixel-for-pixel identical to before. The
+four-process tile server and one-pass ZSTD COG writing reduced a new AOI~1 upload with cropland and
+crop type (upload to results on the map) from 77.5--83.3~s to 44.4--52.9~s, two simultaneous uploads
+from 117.2~s to 88.8~s and the first view of a new result from about 0.6~s to 7~ms, measured on the
+charger. All model outputs are pixel-for-pixel identical to before. The
 measured limit is the 4-core laptop: crop-type speed-up stops at about 2.2$\times$.
 
 \textbf{Validation status.} Registry tests pass (5/5). End-to-end tests cover upload and

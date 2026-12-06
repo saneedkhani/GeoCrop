@@ -1,0 +1,383 @@
+\chapter{Iteration 2: Model Integration and Parallel Computing}\label{ch:iter2}
+
+\section{Iteration Objectives}
+Iteration 2 ran from the mid evaluation (mid-October 2026) to the FYP-1 final. Its objectives were:
+\begin{enumerate}
+  \item replace the platform's Iteration-1 baseline models with the models selected by the model track,
+        on one shared input;
+  \item compare the new and old models on the same pixels before removing the old ones;
+  \item apply parallel computing and efficiency techniques (supervisor action S1) and measure every
+        step against the previous code, without changing results;
+  \item close open interface and data items (Analyze Imagery as a pop-up on the Live Map, field regions
+        from the new crop map).
+\end{enumerate}
+
+\section{Selected Use Cases / Features}
+\begin{table}[htbp]
+\centering\small
+\caption{Use cases and features delivered in Iteration 2}
+\label{tab:it2features}
+\begin{tabularx}{\textwidth}{L{2.4cm} Y L{2.6cm}}
+\toprule
+\textbf{Use case} & \textbf{Feature} & \textbf{Track}\\
+\midrule
+UC-05, UC-12 & 77-band monthly composite as the only input; one-pass COG ingest; July true-colour display copy & Architecture\\
+UC-11 & Cropland (LSTM) and crop-type (InceptionTime) plug-ins; safe weight loading; old models compared, then removed & Integration\\
+UC-05 & Analyze Imagery opens as a pop-up on the Live Map; progress and results without leaving the map & Architecture\\
+UC-01--03 & Field regions rebuilt from the new crop-type map (2,243 on AOI~1); map, dashboard and home use the current model's layers & Architecture\\
+UC-12 & Parallel block inference, parallel models, tile pre-generation, tile-server tuning & Performance\\
+-- & Cropland and crop-type model selection over eight areas & Model track\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Model Selection by the Model Track}\label{sec:it2models}
+Both selections were made by the model track (cropland: Saneed Ullah; crop type: Taha Bashir Awan) on monthly Sentinel-2 composites of April--October 2022
+and CDL 2022 labels from eight U.S. study areas. The tables below report their published test
+results; Section~\ref{sec:it2aoi1} adds an independent check inside the platform.
+
+\textbf{Cropland.} Five published cropland studies were replicated on their own public data, and 18
+model variants from those studies were then tested on GeoCrop's data with leave-one-area-out (train
+on seven areas, test on the eighth, for every area). The class-weighted LSTM of Gajardo and
+Kerner~\cite{gajardo2023,kerner2020} ranked first; the production model was retrained on 300,000
+pixels from all eight areas.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Cropland model selection (leave-one-area-out, mean over the 8 held-out areas)}
+\label{tab:it2cropland}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Model (source)} & \textbf{Bal.\ acc.} & \textbf{Worst} & \textbf{F1} & \textbf{AUC}\\
+\midrule
+\textbf{LSTM 64, weighted (Kerner), 150k px} & \textbf{0.865} & \textbf{0.677} & 0.899 & 0.908\\
+LSTM 64, weighted, 30k px & 0.838 & 0.651 & 0.883 & 0.902\\
+LSTM 64, unweighted, 150k px & 0.815 & 0.612 & 0.902 & 0.905\\
+RBF SVM (Bofana 2020) & 0.805 & 0.574 & 0.899 & 0.904\\
+CatBoost (Van Tricht 2023) & 0.762 & 0.532 & 0.888 & 0.884\\
+XGBoost (Hussain 2023) & 0.754 & 0.532 & 0.884 & 0.876\\
+Random Forest, 100 trees & 0.717 & 0.504 & 0.877 & 0.855\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Crop type.} Six deep models (TempCNN, InceptionTime, Transformer, MS-ResNet, LSTM/GRU, L-TAE)
+were tuned and trained, then scored with the earlier Random Forest and light models on the same
+Test A: 400,000 held-out pixels from separate 256$\times$256 blocks of the eight areas, 34 classes
+(33 CDL crops and ``Other crops''). TempCNN scored highest, but the gap to InceptionTime (0.0073
+macro-F1, 95\% bootstrap interval $-0.004$ to $+0.021$) includes zero, so the production rule chose
+the lightest tied model, InceptionTime~\cite{fawaz2020,croptyperepo}. Test B (leave-one-area-out) shows
+how much the model weakens in an area it has not seen.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Crop-type models on Test A (400,000 held-out pixels, 34 classes)}
+\label{tab:it2models}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Model} & \textbf{Parameters} & \textbf{Macro-F1} & \textbf{Overall acc.} & \textbf{Kappa}\\
+\midrule
+TempCNN & 649,762 & 0.699 & 0.856 & 0.842\\
+\textbf{InceptionTime (integrated)} & \textbf{158,050} & \textbf{0.691} & \textbf{0.852} & \textbf{0.837}\\
+Transformer & 422,114 & 0.688 & 0.847 & 0.832\\
+MS-ResNet & 2,127,842 & 0.683 & 0.846 & 0.831\\
+LSTM (bidirectional GRU after tuning) & 423,224 & 0.681 & 0.847 & 0.832\\
+L-TAE & 40,066 & 0.677 & 0.840 & 0.825\\
+\midrule
+\multicolumn{5}{p{0.9\textwidth}}{InceptionTime on Test B (area never seen): mean accuracy 0.601, mean macro-F1 0.333; worst area 0.240 / 0.127.}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Previous and integrated models}
+\label{tab:it2swap}
+\begin{tabularx}{\textwidth}{L{2.6cm} Y Y}
+\toprule
+ & \textbf{Iteration 1 (removed)} & \textbf{Iteration 2 (integrated)}\\
+\midrule
+Cropland model & Random Forest, trained on AOI~1 only (random split) & Class-weighted LSTM, 23,681 parameters, 98~KB\\
+Crop-type model & Random Forest, 1.5~GB file, 3.1~GB RAM & InceptionTime, 158,050 parameters, 0.67~MB\\
+Input & 7 values from one summer composite (B2--B12, NDVI) & 77 values: 7 months (April--October) $\times$ 11 (10 bands + NDVI)\\
+Fair test of the model & None across areas & Cropland: LOAO balanced accuracy 0.865; crop type: Test A 0.852 / Test B 0.601\\
+Valid for & AOI~1 & 8 U.S. areas, April--October 2022\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Design}
+The registry contract of Iteration 1 was kept unchanged: each model is a folder with a manifest
+and a task. The changes are additions around it (Figure~\ref{fig:it2design}):
+\begin{itemize}
+  \item the model team's code is placed unchanged in each plug-in (\code{geocrop_model.py},
+        \code{predict_cropland.py}; \code{croptype_src/}, \code{predict_croptype.py}), and the task only adapts
+        it to the platform (blocks, progress, output codes);
+  \item weights are loaded with \code{weights_only=True}, after checking that the files contain only
+        tensors and arrays;
+  \item crop type runs only where the cropland layer says cropland, so the two layers never disagree;
+  \item a new module, \code{model_registry/parallel.py}, runs image blocks in parallel for both models;
+  \item the pipeline runs independent models together and queues a tile pre-generation task after
+        publishing.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small}]
+\node[box, text width=3.0cm] (in) at (0,0) {77-band composite\\(April--October)};
+\node[box, text width=3.0cm] (ing) at (4.2,0) {Ingest: one-pass COG (ZSTD) + July display copy};
+\node[box, text width=2.9cm] (cl) at (8.6,1.3) {Cropland LSTM\\(parallel blocks)};
+\node[box, text width=2.9cm] (nd) at (8.6,-1.3) {NDVI\\(runs in parallel)};
+\node[box, text width=2.9cm] (ct) at (12.6,1.3) {Crop type\\InceptionTime\\(reuses features)};
+\node[box, text width=2.9cm, fill=yellow!10] (pub) at (12.6,-1.3) {Publish layers + statistics, then pre-generate tiles};
+\draw[arr] (in) -- (ing); \draw[arr] (ing) -- (cl); \draw[arr] (ing) -- (nd);
+\draw[arr] (cl) -- node[lbl,above]{cropland mask} (ct); \draw[arr] (ct) -- (pub); \draw[arr] (nd) -- (pub);
+\end{tikzpicture}
+\caption{Iteration 2 processing flow inside the worker}
+\label{fig:it2design}
+\end{figure}
+
+\section{Implementation}
+\begin{table}[htbp]
+\centering\small
+\caption{Important files added or changed in Iteration 2}
+\label{tab:it2files}
+\begin{tabularx}{\textwidth}{L{5.6cm} Y}
+\toprule
+\textbf{File} & \textbf{Responsibility}\\
+\midrule
+\code{model_registry/builtin/cropland/} & LSTM plug-in: safe loading, block run, output 1 = cropland, 2 = non-cropland.\\
+\code{model_registry/builtin/croptype/} & InceptionTime plug-in: classes from \code{classes.json}, CDL-style colours, crop type only on cropland pixels.\\
+\code{model_registry/parallel.py} & Parallel block processing: worker pool, read-ahead thread, batch size, thread budget, shared feature cache.\\
+\code{app/workers/tasks.py} & 77-band-only validation; one-pass ingest; models in parallel waves; \code{prewarm_tiles} task.\\
+\code{app/services/rasters.py}, \code{layers.py} & \code{ingest_to_cog} (warp straight into the COG writer); \code{publish_source_image} (3-band display copy).\\
+\code{app/services/fields.py} & Field regions from a crop-type layer (PMTiles + PostGIS).\\
+\code{app/cli/seed_demo.py} & First-time setup on the 77-band composite with the current models.\\
+\code{tools/build_composite_stac.py} & Builds the 77-band composite for any area and year from Earth Search~\cite{earthsearch}.\\
+\code{web/src/components/AnalyzeModal.tsx} & Analyze Imagery as a pop-up on the Live Map.\\
+\code{tools/benchmark_pipeline.py}, \code{load_test_tiles.py} & Stage timing and tile load test used for the measurements below.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Input preparation.} The composite takes, for each month, every Sentinel-2 L2A scene under
+30\% cloud, keeps clear pixels with the scene classification layer (classes 4--7), takes the monthly
+median and adds NDVI. For AOI~1 (1,331$\times$1,238 pixels on the CDL grid) this used 142 of 195
+scenes; every pixel has at least 6 clear months; the file is 180~MB. On a home connection the
+download took about 7 hours, which is why server-side building is planned (Chapter~\ref{ch:remaining}).
+
+\textbf{Equivalence checks.} The cropland plug-in's safe loader gave predictions identical to the
+model team's own loader on 20,000 pixels (maximum difference 0.0). The crop-type plug-in gave the same
+class as the model team's frozen TorchScript model on 65,536 pixels (maximum confidence difference
+$7\times10^{-7}$).
+
+\textbf{Removal of the old models.} After the comparison in Section~\ref{sec:it2aoi1}, the two Random
+Forests (1.64~GB of model files), their single-date input and 64 layers and 21 areas made from them were
+deleted; the Live Map now opens on the July 2022 image of the same composite the models read.
+
+\section{Results on AOI 1 against CDL 2022}\label{sec:it2aoi1}
+Both new models were run on the AOI~1 composite and compared with the removed models on the same
+pixels. AOI~1 is one of the eight training areas of both new models (and the only training area of
+the old ones), so these scores are optimistic; the held-out results above are the fair evidence.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Cropland on AOI 1 (1,111,982 pixels)}
+\label{tab:it2clcmp}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Measure} & \textbf{Old RF} & \textbf{LSTM}\\
+\midrule
+Accuracy & 0.936 & 0.936\\
+Balanced accuracy & 0.929 & \textbf{0.942}\\
+Cropland precision / recall & 0.930 / \textbf{0.964} & \textbf{0.979} / 0.912\\
+Natural land wrongly called cropland (pixels) & 47,920 & \textbf{12,702}\\
+Real cropland missed (pixels) & \textbf{23,735} & 58,425\\
+Cropland area (CDL 59,527~ha) & 61,703~ha (+3.7\%) & 55,412~ha ($-$6.9\%)\\
+Recall on apples / fallow land & 0.851 / 0.470 & 0.595 / 0.223\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Crop type on AOI 1 (661,407 CDL cropland pixels, the old model's 14 classes)}
+\label{tab:it2ctcmp}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Model and input} & \textbf{Acc.} & \textbf{Macro-F1} & \textbf{Peak RAM} & \textbf{File}\\
+\midrule
+Old RF, its own single-date image & 0.625 & 0.593 & 3.8~GB & 1.57~GB\\
+Old RF, 2022 monthly composite & 0.261 & 0.169 & 3.9~GB & 1.57~GB\\
+\textbf{InceptionTime, 2022 monthly composite} & \textbf{0.811} & \textbf{0.750} & \textbf{1.0~GB} & \textbf{0.67~MB}\\
+\midrule
+\multicolumn{5}{p{0.9\textwidth}}{End to end (crop type where the LSTM says cropland): 84.5\% of kept pixels correct.}\\
+\multicolumn{5}{p{0.9\textwidth}}{Whole AOI (cropland, non-cropland and crop): model and CDL agree on 85.1\% of 1.11 million pixels.}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Per crop (F1), InceptionTime ranges from 0.92 (potatoes, onions) and 0.88 (alfalfa) to 0.66 (apples)
+and 0.39 (fallow land). Its most common errors are alfalfa predicted as apples and corn predicted as
+``other crops'', dry beans or sweet corn; corn area is under-estimated by 31\%. The old model's poor
+score on the 2022 input is most likely a year mismatch: its training image was exported with 2024
+dates, while the labels and the new composite are 2022.
+
+\begin{figure}[htbp]
+\centering
+\begin{tabular}{ccc}
+\includegraphics[width=0.3\textwidth]{figures/ct_cdl.png} &
+\includegraphics[width=0.3\textwidth]{figures/ct_pred.png} &
+\includegraphics[width=0.3\textwidth]{figures/ct_agree.png}\\
+\small CDL 2022 & \small LSTM + InceptionTime & \small Agreement
+\end{tabular}
+\caption{AOI 1. Right: green = same crop (45.7\%), beige = both not cropland (39.4\%), red = different
+crop (8.5\%), orange = cropland missed (5.3\%), blue = false cropland (1.1\%).}
+\label{fig:it2agree}
+\end{figure}
+
+\section{Parallel Computing and Efficiency}\label{sec:parallel}
+\textbf{Profile.} On the 4-core laptop (Intel i5-1135G7, 8 threads), the full AOI~1 pipeline took
+82~s: ingest 20.1~s, display copy 2.4~s, cropland 13.0~s, crop type 41.7~s (51\%) and NDVI 4.7~s.
+A thread-scaling test of crop-type inference showed 1.6$\times$ with 2 threads, 2.2$\times$ with 4 and
+no further gain with 8 (Figure~\ref{fig:it2scaling}), matching the four physical cores.
+
+\textbf{Method.} Because the laptop's speed varied with temperature and battery, model steps were
+measured as A/B runs: old and new code alternating in fresh processes, two repeats each. Every
+technique has a setting, so its effect can be switched off. Output equality was checked for every
+change: cropland and crop-type maps from the parallel code are 100\% identical to the sequential
+code, and the one-pass COG is identical to the two-step one.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Parallel computing and efficiency: before and after, per step}
+\label{tab:parallel}
+\begin{tabularx}{\textwidth}{L{0.5cm} L{4.0cm} L{2.2cm} L{2.1cm} L{2.2cm} Y}
+\toprule
+\textbf{\#} & \textbf{Technique} & \textbf{Kind} & \textbf{Before} & \textbf{After} & \textbf{Effect}\\
+\midrule
+2 & Reproject and write the COG in one pass; ZSTD + predictor & Efficiency, multi-threaded compression & 20.1~s, 282~MB & 7.1~s, 230~MB & 2.8$\times$ faster, 18\% smaller\\
+3 & Inference batches of 2,000 pixels & Cache efficiency & 12.0 / 41.9~s & 7.1 / 35.1~s & cropland 1.7$\times$, crop type 1.2$\times$\\
+4 & 4 worker threads $\times$ 1 PyTorch thread over image blocks & Data parallelism (shared memory) & 7.1 / 35.1~s & 7.8 / 27.5~s & crop type 1.3$\times$; none for cropland\\
+5 & Read-ahead thread loads blocks while workers compute & Pipeline parallelism & 7.8 / 27.5~s & 7.8 / 27.7~s & no measurable gain\\
+7 & Crop type reuses cropland's prepared features & Avoid duplicate work & 27.7~s & 27.0~s & $-$0.7~s\\
+3--7 & All model steps (cropland / crop type) & & \textbf{12.0 / 41.9~s} & \textbf{7.9 / 27.0~s} & \textbf{1.5$\times$ / 1.55$\times$}\\
+6 & Independent models run together (NDVI with cropland) & Task parallelism & about 4.7~s extra & 2.3~s extra & half hidden\\
+8 & Threads matched to cores when 2 jobs run & Thread budgeting & 101.0~s (2 jobs) & 74.5~s & 1.36$\times$\\
+9 & Zoom 8--13 tiles requested in parallel after publishing & Embarrassingly parallel prefetch & 484~ms first view & 7~ms & 69$\times$ (16~s background, 948 tiles)\\
+10 & Tile server: 4 processes, 512~MB GDAL cache, HTTP/2, merged range reads & Multi-process & 73.6 tiles/s, p95 820~ms (32 users) & 103.4 tiles/s, p95 535~ms & +40\% throughput\\
+11 & Second worker container & Distributed workers (queue) & 166~s (4 jobs) & 158~s & no gain on one laptop\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Acceptance criteria.} At the mid evaluation the supervisor asked for the performance
+evaluation, the improvements and proper acceptance criteria for them (M1--M3,
+Section~\ref{sec:midfeedback}). Table~\ref{tab:perfaccept} states the criteria that every improvement
+was judged against and the measured result. A technique counts as an improvement only if it leaves
+the outputs unchanged and is faster in the A/B runs; differences within run-to-run variation are
+reported as ``no gain'' rather than as a speed-up.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Acceptance criteria for the performance improvements}
+\label{tab:perfaccept}
+\begin{tabularx}{\textwidth}{L{0.9cm} L{3.3cm} L{3.0cm} Y L{1.1cm}}
+\toprule
+\textbf{ID} & \textbf{Criterion} & \textbf{Target} & \textbf{Measured} & \textbf{Result}\\
+\midrule
+AC-1 & Outputs unchanged by every optimisation & 100\% identical pixels & Cropland and crop type 100\% identical (TC-18); one-pass COG identical (TC-19) & Met\\
+AC-2 & Each technique faster than before (A/B runs, same input) & Lower time than before & Faster: \#2, 3, 4 (crop type), 6, 7, 8, 9, 10. No gain: \#4 (cropland), 5, 11 & Partly\\
+AC-3 & Full AOI~1 run (cropland, crop type, NDVI) & $<$2~min (NFR-P4) and faster than before & 37.5--38~s (was 57.4--62.6~s) & Met\\
+AC-4 & Two runs at the same time & Faster than before & 74.5~s (was 101.0~s) & Met\\
+AC-5 & First view of a new result & $<$1~s & 7~ms (was 484~ms) & Met\\
+AC-6 & Tile service under 32 simultaneous users (uncached) & Higher throughput, lower p95 than before & 103.4 tiles/s (was 73.6); p95 535~ms (was 820) (TC-21) & Met\\
+AC-7 & Storage and memory & Not larger than before & 77-band image 230~MB (was 282); crop-type stage about 1~GB & Met\\
+AC-8 & Every technique can be switched off & One setting each & Environment variables in \code{parallel.py} and the compose file & Met\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Of the techniques without a gain, the read-ahead thread (\#5) is still enabled because it did not slow
+the run, and the second worker container (\#11) was not kept, because one laptop has no spare cores
+for it.
+
+Technique~1 of the plan (skipping reprojection when the image is already on the model grid) was
+excluded by the team's decision; every upload is still reprojected. Cached tiles stay at about
+3~ms (over 4,000 tiles per second with 16 users).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.47\textwidth, height=5cm, xlabel={PyTorch threads}, ylabel={Speed-up},
+  xtick={1,2,4,8}, ymin=0, ymax=4.5, grid=major, legend style={font=\scriptsize, at={(0.02,0.98)}, anchor=north west},
+  title={\small Crop-type inference, one block}, xmode=log, log basis x=2, log ticks with fixed point]
+\addplot[mark=*, thick, blue] coordinates {(1,1.0) (2,1.6) (4,2.24) (8,2.0)};
+\addplot[dashed, gray] coordinates {(1,1) (2,2) (4,4)};
+\legend{measured, ideal}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[ybar, width=0.5\textwidth, height=5cm, bar width=9pt, ylabel={Seconds}, ymin=0,
+  symbolic x coords={one job, two jobs}, xtick=data, enlarge x limits=0.5,
+  legend style={font=\scriptsize, at={(0.02,0.98)}, anchor=north west}, title={\small Full AOI~1 run (live system)},
+  nodes near coords, nodes near coords style={font=\scriptsize}]
+\addplot[fill=red!45] coordinates {(one job,60) (two jobs,101)};
+\addplot[fill=green!55!black] coordinates {(one job,38) (two jobs,74.5)};
+\legend{before, after}
+\end{axis}
+\end{tikzpicture}
+\caption{Left: thread scaling stops near the 4 physical cores (Amdahl's law). Right: end-to-end
+time before and after (one job: 57--63~s before, 37.5--38~s after).}
+\label{fig:it2scaling}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small
+\caption{End to end on the live system (AOI 1: cropland, crop type and NDVI, published)}
+\label{tab:it2e2e}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Measure} & \textbf{Before} & \textbf{After} & \textbf{Change}\\
+\midrule
+One job & 57.4--62.6~s & 37.5--38.0~s & 1.6$\times$\\
+Two jobs at once & 101.0~s & 74.5~s & 1.36$\times$\\
+First view of a new result (24 tiles) & 484~ms & 7~ms & 69$\times$\\
+Stored 77-band image & 282~MB & 230~MB & $-$18\%\\
+Imagery tile, median & 552~ms & 43~ms (3-band copy) & 13$\times$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Demonstration Evidence}\label{sec:demo2}
+\begin{figure}[htbp]
+\centering
+\fbox{\includegraphics[width=0.92\textwidth]{figures/shot_map.png}}
+\caption{Live Map at the end of FYP-1: July 2022 image of the 77-band composite with the InceptionTime crop-type layer on AOI 1}
+\label{fig:it2map}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\fbox{\includegraphics[width=0.92\textwidth]{figures/shot_analyze.png}}
+\caption{Analyze Imagery as a pop-up on the Live Map, with the two integrated models selected}
+\label{fig:it2analyze}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\fbox{\includegraphics[width=0.92\textwidth]{figures/shot_models.png}}
+\caption{Models page: the integrated LSTM and InceptionTime with their stored held-out scores; placeholders marked ``coming soon''}
+\label{fig:it2models}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\fbox{\includegraphics[width=0.92\textwidth]{figures/shot_dashboard.png}}
+\caption{Dashboard: crop distribution of the InceptionTime layer on AOI 1. ``Cropland accuracy'' shows the LSTM's mean balanced accuracy (leave-one-area-out); ``Crop type accuracy'' shows InceptionTime's Test A overall accuracy}
+\label{fig:it2dash}
+\end{figure}
+
+\section{Iteration Outcome}
+Iteration 2 met objectives 1--4. The platform now runs the models selected on held-out areas and
+blocks, both on one input; on AOI~1 the crop-type map agrees with the CDL on 81.1\% of cropland
+pixels, against 26.1\% for the removed model on the same input. Parallel computing reduced a full run
+from about 60~s to 38~s and the first view of a new result from 484~ms to 7~ms with identical
+outputs, and the measurements show where the laptop limits further gains. Open items moved to FYP-2:
+CDL confidence rule, multi-image upload, the usability study and the eight-layer test.

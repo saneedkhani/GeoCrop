@@ -1,0 +1,169 @@
+\chapter{Testing and Validation}\label{ch:testing}
+
+\section{Testing Strategy}
+Testing follows the two tracks. The platform is tested from the smallest unit (the model registry)
+up to the whole system in a browser, with dedicated performance measurements because performance is
+the main design goal. Two kinds of tests were added in Iteration 2: \emph{equivalence tests}, which
+show that the integrated models give the same output as the model team's own code and that the
+parallel code gives the same output as the sequential code; and \emph{A/B performance tests}, which
+run old and new code alternately on the same input. The models are validated with the model
+track's held-out tests and an independent check on AOI~1. Every defect found was fixed and re-tested
+(Table~\ref{tab:defects}).
+
+\textbf{Evaluation criteria.} After the proposal panel's feedback (P2, P3) each concern has a metric,
+a target and a measured value (Table~\ref{tab:evalcriteria}). After the mid evaluation (M1--M3) the
+performance improvements also have their own acceptance criteria (Table~\ref{tab:perfaccept}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Evaluation criteria and status at the end of FYP-1}
+\label{tab:evalcriteria}
+\begin{tabularx}{\textwidth}{L{1.9cm} Y L{2.2cm} L{3.0cm}}
+\toprule
+\textbf{Concern} & \textbf{Metric} & \textbf{Target} & \textbf{Measured (status)}\\
+\midrule
+\multirow{6}{*}{Performance} & Map data for one screen & $<$1~MB & 337~KB (met)\\
+ & Cold / cached tile latency (median) & $<$300 / $<$50~ms & 28--47 / about 3~ms (met)\\
+ & Full AOI run (cropland, crop type, NDVI) & $<$2~min & 37.5--38~s (met)\\
+ & First view of a new result & $<$1~s & 7~ms (met)\\
+ & Tile throughput, 32 users, uncached & Above before (73.6/s) & 103.4/s (met)\\
+ & Layers usable at once without lag & $\geq$8 & Not measured yet\\
+\midrule
+\multirow{3}{*}{Lightweight} & Model size and CPU-only & tens of MB & 98~KB and 0.67~MB (met)\\
+ & Peak RAM of the model stages & Fits a laptop & about 1~GB crop type (met)\\
+ & Whole platform on one host & One command & 7 services (met)\\
+\midrule
+\multirow{3}{*}{Integration} & Upload reaches the map without manual steps & Automatic & TC-11 (met)\\
+ & New model by folder and manifest only & No other change & TC-03; both models swapped this way (met)\\
+ & Parallel results identical to sequential & 100\% & TC-18 (met)\\
+\midrule
+\multirow{2}{*}{Usability} & Legends, readable errors, phone and desktop widths & NFR-U1--U3 & Checked (met)\\
+ & Task success and SUS score in a user study & $\geq$90\%, SUS $\geq$68 & Not run (FYP-2)\\
+\midrule
+\multirow{2}{*}{Model quality} & Cropland on unseen areas (balanced accuracy) & Reported & 0.865 (LOAO)\\
+ & Crop type on held-out blocks / unseen areas & Reported & 0.852 / 0.601 (Test A / B)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Test Levels and Techniques}
+\begin{table}[htbp]
+\centering\small
+\caption{Test levels and techniques}
+\label{tab:levels}
+\begin{tabularx}{\textwidth}{L{2.8cm} Y L{3.0cm}}
+\toprule
+\textbf{Level} & \textbf{What and how} & \textbf{Tooling}\\
+\midrule
+Unit & Registry discovery, dependency planning, error messages, placeholder behaviour, add-a-model flow. & pytest\\
+Integration & API routes through Nginx with real data in PostGIS and MinIO; tile responses and cache headers; PMTiles range reads with CORS. & Scripted HTTP checks\\
+Equivalence & Plug-in outputs against the model team's loaders; parallel against sequential code; one-pass against two-step COG. & Scripts in the worker image\\
+System / end-to-end & Upload and re-analysis to the map; Analyze pop-up; filter, search and inspection; cold start. & API scripts, Playwright with Chrome\\
+Performance & Stage timing (A/B), first view, tile load test with 1--32 simultaneous users. & \code{benchmark_pipeline.py}, \code{load_test_tiles.py}\\
+Model validation & Held-out blocks and unseen areas (model track); AOI~1 against CDL 2022 (platform). & Evaluation scripts\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Test Cases}
+All test cases were run on the system at the end of Iteration 2 unless marked otherwise. Detailed
+inputs and steps are in Appendix~\ref{app:tests}.
+
+\begingroup\small
+\begin{longtable}{L{1.0cm} L{3.6cm} L{3.2cm} L{4.0cm} L{1.0cm}}
+\caption{Test cases: input, expected and actual result}\label{tab:testcases}\\
+\toprule
+\textbf{ID} & \textbf{Test / input} & \textbf{Expected} & \textbf{Actual} & \textbf{Status}\\
+\midrule\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Test / input} & \textbf{Expected} & \textbf{Actual} & \textbf{Status}\\
+\midrule\endhead
+\bottomrule\endlastfoot
+TC-01--04 & Registry tests: load, dependency order, add a model by manifest, placeholder & All pass & 5 of 5 passed & Pass\\
+TC-05 & Crop-type tile at zoom 12 & PNG, immutable cache header & 200, PNG, \code{max-age=31536000, immutable} & Pass\\
+TC-06 & Tile outside the raster; repeated tile & 204; Nginx hit & 204; \code{X-Cache-Status: HIT} & Pass\\
+TC-07 & Statistics of the AOI~1 crop-type layer & Area per class & 34 classes; Alfalfa 21.0\%, Potatoes 12.8\%, Other hay 11.4\% (76,916~ha over the image rectangle) & Pass\\
+TC-08 & Point query in a pivot field & Crop and cropland labels & ``Potatoes'' and ``Cropland'' & Pass\\
+TC-09 & Crop filter ``Apples'' (\code{?classes=}) & Only apple pixels & Filtered tile returned (200) & Pass\\
+TC-10 & PMTiles range read with Origin header & 206 with CORS & 206, \code{Access-Control-Allow-Origin} set & Pass\\
+TC-11 & Upload a 77-band composite and run cropland, crop type, NDVI & All steps done, layers listed & Small test file: done in 3.5~s; AOI~1 re-analysis: 37.5--38~s & Pass\\
+TC-12 & Re-run models on an existing image & Job done, new layers & Done (AOI~1 composite) & Pass\\
+TC-13 & Upload a 7-band image & Rejected with a reason, no area & ``The image has 7 bands. GeoCrop needs the 77-band monthly Sentinel-2 composite\ldots'' & Pass\\
+TC-14 & Rendering benchmark (Iteration 1) & $<$1~MB, $<$300 / $<$50~ms & 337~KB; 47~ms / 1~ms (Table~\ref{tab:benchmark}) & Pass\\
+TC-15 & \code{docker compose down}, then \code{up -d} & All services healthy & Healthy after 18~s; 5 models, no registry errors & Pass\\
+TC-16 & Cropland: safe loader against the model team's loader, 20,000 pixels & Identical & Maximum difference 0.0 & Pass\\
+TC-17 & Crop type: plug-in against the frozen TorchScript model, 65,536 pixels & Same classes & 100\% same; confidence difference $\leq 7\times10^{-7}$ & Pass\\
+TC-18 & Parallel against sequential code on AOI~1 & Identical maps & Cropland and crop type 100\% identical & Pass\\
+TC-19 & One-pass COG against two-step COG & Identical pixels & Bands 1, 36 and 77 identical; ZSTD, int16 & Pass\\
+TC-20 & First view of a new result after a run & Tiles cached & 24 of 24 tiles cached; 7~ms & Pass\\
+TC-21 & Tile load test, 32 users, uncached & Stable, faster than before & 103.4 tiles/s (was 73.6); p95 535~ms (was 820) & Pass\\
+TC-22 & Analyze on the Live Map: open, run, close (Esc), reopen & Stays on \code{/map}; state kept & As expected; one defect found and fixed (No.~12) & Pass\\
+TC-23 & Field regions of AOI~1 rebuilt; search ``Apples'' & Regions from the new map & 2,243 regions; 247 apple regions & Pass\\
+TC-24 & Crop type on AOI~1 against CDL 2022 & Reported & 81.1\% accuracy, macro-F1 0.750 (Table~\ref{tab:it2ctcmp}) & Reported\\
+TC-25 & Cropland on AOI~1 against CDL 2022 & Reported & Balanced accuracy 0.942 (Table~\ref{tab:it2clcmp}) & Reported\\
+\end{longtable}
+\endgroup
+
+\section{Acceptance Testing / Validation}
+The acceptance checks of Table~\ref{tab:acceptance} were re-run at the end of Iteration 2 and pass,
+except NFR-P3 (eight layers), which has not been measured. Model validation rests on the model
+track's held-out results (Section~\ref{sec:it2models}): the cropland LSTM was tested on each area
+after training on the other seven, and InceptionTime on 400,000 held-out pixels and on unseen areas.
+The platform's own AOI~1 check (TC-24, TC-25) is reported separately because AOI~1 was part of the
+training data. A user acceptance session with the supervisors is planned in FYP-2 together with the
+usability study.
+
+\section{Edge and Failure Cases}
+\begin{itemize}
+  \item Non-GeoTIFF files are rejected before upload; images without a CRS or without 77 bands fail
+        at once with a readable reason and leave no empty area (TC-13).
+  \item Pixels with fewer than 6 clear months are written as no data, not guessed.
+  \item Crop type is not predicted outside cropland, so the two layers cannot contradict each other.
+  \item Placeholder models are skipped and marked ``not available''; a broken manifest is reported
+        while other models load.
+  \item Tiles outside a raster return 204; points outside the data return ``No data''.
+  \item Closing the Analyze pop-up during an upload keeps the upload and the job running.
+  \item An area outside the eight study areas is processed, but the models are not validated there;
+        the Models page states the valid regions.
+\end{itemize}
+
+\section{Defects and Corrective Actions}
+\begin{table}[htbp]
+\centering\small
+\caption{Defects found in Iterations 1 and 2 and corrective actions}
+\label{tab:defects}
+\begin{tabularx}{\textwidth}{L{0.5cm} L{0.6cm} Y Y}
+\toprule
+\textbf{No.} & \textbf{It.} & \textbf{Defect} & \textbf{Corrective action}\\
+\midrule
+1 & 1 & Official MinIO images no longer available from public registries. & Pinned Bitnami build of the same server.\\
+2 & 1 & Table name \code{layer} clashed with PostGIS \code{topology.layer}. & Renamed to \code{map_layer}.\\
+3 & 1 & rasterio failed in slim containers (missing \code{libexpat}). & Added the system library.\\
+4 & 1 & MapLibre web worker failed to load (path, then \code{.mjs} MIME type). & Explicit worker URL; Nginx MIME rule.\\
+5 & 1 & Bucket initialisation raced MinIO start-up. & Retry loop; cold start re-tested.\\
+6 & 1 & Uploaded-image tiles returned 404 (NaN no-data not serialisable). & Store non-finite no-data as null.\\
+7 & 1 & Browser kept an old page after a build. & \code{no-cache} for the page shell.\\
+8 & 1 & Site lost the API after a container rebuild. & Docker DNS resolution at request time.\\
+9 & 2 & Uploads were limited to 20 bands, so 77-band composites were refused. & Accept the 77-band composite; later accept only it.\\
+10 & 2 & NDVI plug-in read bands 3 and 4 directly, which are wrong bands in a 77-band file. & NDVI from the shared feature function (May--September medians).\\
+11 & 2 & Imagery tiles from the 77-band file took 552~ms (all 77 bands read per pixel). & 3-band July display copy: 43~ms.\\
+12 & 2 & The Analyze pop-up polled \code{/jobs/undefined} every 1.5~s when no job existed. & Query enabled only when a job exists; verified 0 requests.\\
+13 & 2 & Pages showed the oldest crop-type layer, i.e. the old model's result. & Layers from disabled models marked superseded; pages pick the newest current layer.\\
+14 & 2 & A metrics file had precision equal to recall for every crop (parsing error). & Rebuilt from the source file; checked that F1 matches precision and recall.\\
+15 & 2 & Missing macro-F1 would have been sent as null and could break the Models page. & Missing metrics are omitted.\\
+16 & 2 & The old crop-type model scored 26.1\% on the 2022 input (year mismatch of its training image). & Replaced by InceptionTime; old models removed after the comparison.\\
+17 & 2 & Tile pre-generation used the public address, which the worker cannot reach. & Internal web address inside Docker.\\
+18 & 2 & One A/B timing was distorted by background tile pre-generation. & Measurements repeated with the worker idle; result reported from the repeat.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Current Validation Status}
+\begin{itemize}
+  \item \textbf{Platform:} all test cases in Table~\ref{tab:testcases} pass; NFR-P1, P2, P4, P5 and P6
+        are met; NFR-P3 (eight layers) is not measured yet.
+  \item \textbf{Models:} validated by the model track on held-out blocks and unseen U.S. areas for 2022;
+        AOI~1 checked in the platform. Not validated on other years, other countries or field data.
+  \item \textbf{Not yet validated:} usability with users, boundary accuracy, yield, and behaviour on a
+        server or with many simultaneous users beyond the 32-user tile test.
+\end{itemize}

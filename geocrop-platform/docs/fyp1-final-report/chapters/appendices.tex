@@ -1,0 +1,409 @@
+% ================================================================== A
+\chapter{Form 10: Panel Action Register}\label{app:register}
+This register follows the handbook's Form~10. It lists every comment raised by the proposal panel
+(P1--P7), the FYP-1 mid evaluation conducted by the supervisor (M1--M3), the supervisor's request (S1)
+and the team's own review items (T). The \emph{Panel status} column is left for the evaluation panel.
+
+\begingroup\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{L{0.6cm} L{1.3cm} L{2.7cm} L{1.5cm} L{1.2cm} L{1.0cm} L{3.4cm} L{1.4cm}}
+\caption{Form 10 Panel Action Register}\label{tab:registerfull}\\
+\toprule
+\textbf{ID} & \textbf{Raised at} & \textbf{Required action / criticism} & \textbf{Owner(s)} & \textbf{Due by} & \textbf{Status} & \textbf{Evidence link / note} & \textbf{Panel status}\\
+\midrule\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Raised at} & \textbf{Required action / criticism} & \textbf{Owner(s)} & \textbf{Due by} & \textbf{Status} & \textbf{Evidence link / note} & \textbf{Panel status}\\
+\midrule\endhead
+\bottomrule\endlastfoot
+P1 & Proposal defence (11 Sep) & Bring clarity to intended goals. & All & FYP-1 mid & Done & Objectives with measurable targets; ``real-time'' defined (Sec.~\ref{sec:goals}). & \\
+P2 & Proposal defence & Improve evaluation metrics. & All & FYP-1 mid & Done & Criteria with metric, target and measured value (Table~\ref{tab:evalcriteria}); spatial and unseen-area tests (Sec.~\ref{sec:it2models}). & \\
+P3 & Proposal defence & Measure computational performance, light weight, usability and integration. & All & FYP-1 final & Partly & Performance, cost and integration measured (Tables~\ref{tab:benchmark}, \ref{tab:parallel}, \ref{tab:it2e2e}); usability study not yet run (FYP-2). & \\
+P4 & Proposal defence & Analyse complexity and resource needs of the whole workflow beforehand. & Huzaifa & FYP-1 mid & Done & Per-stage time, RAM, storage (Table~\ref{tab:resources}); 1.5~GB Random Forest replaced by 0.67~MB InceptionTime (Table~\ref{tab:it2swap}). & \\
+P5 & Proposal defence & A single-flow process may not be practical. & Huzaifa & FYP-1 mid & Done & Separate queued stages; independent models run in parallel (Sec.~\ref{sec:parallel}). & \\
+P6 & Proposal defence & Huge datasets are hard to load and use together. & Huzaifa & FYP-1 mid & Done & Only visible tiles sent: 337~KB per screen instead of 43.3~MB (Table~\ref{tab:benchmark}). & \\
+P7 & Proposal defence & Work on presentation skills. & All & Each evaluation & In progress & Demonstration script on the running system (Sec.~\ref{sec:demo2}). & \\
+M1 & Mid evaluation (supervisor) & Incorporate suggestions regarding performance evaluation. & Huzaifa & FYP-1 final & Done & Per-step A/B timing, end-to-end, first view, load test (Sec.~\ref{sec:parallel}, Tables~\ref{tab:parallel}, \ref{tab:it2e2e}). & \\
+M2 & Mid evaluation (supervisor) & \ldots improvements. & Huzaifa & FYP-1 final & Done & Ten techniques implemented; full run about 60~s to 38~s; first view 484~ms to 7~ms. & \\
+M3 & Mid evaluation (supervisor) & \ldots and the proper acceptance criteria for them. & Huzaifa & FYP-1 final & Done & Eight criteria with targets (Table~\ref{tab:perfaccept}): seven met, one partly (three techniques without gain). & \\
+S1 & Supervisor (Iteration 2) & Apply parallel computing and show its effect. & Huzaifa & FYP-1 final & Done & Ten techniques implemented, before/after per step; identical outputs (Sec.~\ref{sec:parallel}, TC-18). & \\
+T1 & Team review & Uploaded images were never analysed. & Huzaifa & FYP-1 mid & Done & Background pipeline; AOI~1 run 38~s (TC-11). & \\
+T2 & Team review & Random pixel split overstates accuracy. & Saneed, Taha & FYP-1 final & Done & Spatial blocks; held-out blocks and unseen areas (Sec.~\ref{sec:it2models}). & \\
+T3 & Team review & Models will keep changing. & Huzaifa & FYP-1 mid & Done & Plug-in registry; both models swapped by folders (TC-03). & \\
+T5 & Team review & Integrate the selected models. & All & FYP-1 final & Done & LSTM and InceptionTime integrated; old models removed (Ch.~\ref{ch:iter2}). & \\
+T6 & Team review & Cross-area test. & Saneed (cropland), Taha (crop type) & FYP-1 final & Done & Leave-one-area-out; Test B (Table~\ref{tab:it2models}). & \\
+T7 & Team review & CDL confidence rule. & Taha & FYP-2 & Open & Moved to FYP-2 (Ch.~\ref{ch:remaining}). & \\
+T8 & Team review & Multi-image upload. & Huzaifa & FYP-2 & Open & Moved to FYP-2. & \\
+T9 & Team review & Eight-layer test (NFR-P3). & Huzaifa & FYP-2 & Open & Not measured yet. & \\
+\end{longtable}
+\endgroup
+
+% ================================================================== B
+\chapter{Detailed Requirements}\label{app:requirements}
+\begin{table}[htbp]
+\centering\small
+\caption{Remaining use cases in brief}
+\label{tab:ucbrief}
+\begin{tabularx}{\textwidth}{L{1.1cm} L{2.6cm} Y L{2.6cm}}
+\toprule
+\textbf{ID} & \textbf{Actor} & \textbf{Main flow} & \textbf{Alternative flows}\\
+\midrule
+UC-03 & Agricultural Analyst & Choose a crop in the Filter chip or click a crop in the ranking; map shows only that crop; type a crop name to search field regions and click one to fly to it. & No match: ``No field regions match''.\\
+UC-04 & Agricultural Analyst & Open Dashboard; choose area, layer and unit; read classified area, class shares, breakdown table and model accuracy. & Area without categorical layers: empty state.\\
+UC-06 & GIS Analyst & After an upload or run, the Processing page polls the job and shows steps, progress and messages; on completion links to the Live Map. & Failed job: reason shown; link to analyse another image.\\
+UC-07 & GIS Analyst & Choose an image already in GeoCrop and models; a run job starts; layers are added. & Unknown model or missing dependency: readable error.\\
+UC-08 & Any user & Open Models; read status, inputs, outputs, valid regions, accuracy and F1 per class. & Registry errors listed.\\
+UC-09 & Any user & Create an account (all fields, matching passwords, unique username and email) or log in. & Duplicate username or email; wrong password.\\
+UC-10 & Platform Developer & Open System Status; see health of database, queue, storage, tiles and registry, plus configuration notes. & Failed service shown in red with detail.\\
+UC-12 & Processing Worker & Take a job from the queue; run ingest or model steps; publish layers and statistics; update progress. & Retry on transient errors; mark failed with reason.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Requirement priority and status}
+\label{tab:reqstatus}
+\begin{tabularx}{\textwidth}{L{2.6cm} L{1.6cm} Y}
+\toprule
+\textbf{Requirement} & \textbf{Priority} & \textbf{Status at FYP-1 final}\\
+\midrule
+FR-ING-01..08 & Must & Implemented and tested (FR-ING-06 stores location as area name and capture date on the image; FR-ING-08 composite tool is a script)\\
+FR-REG-01..05 & Must & Implemented and tested\\
+FR-MAP-01..03 & Must & Implemented with the selected LSTM and InceptionTime\\
+FR-CAT-01..04 & Must & Implemented; FR-CAT-03 uses derived field regions\\
+FR-VIS-01..09 & Must & Implemented and tested\\
+FR-AUT-01 & Should & Implemented; optional by configuration\\
+NFR-P1, P2, P4 & Must & Met (Table~\ref{tab:acceptance})\\
+NFR-P3 & Should & Not yet measured (eight-layer test, FYP-2)\\
+NFR-P5, P6 & Must & Met (98~KB and 0.67~MB, CPU; parallel outputs identical)\\
+NFR-R1..R4, U1..U4, S1..S5 & Must & Implemented; S3 tile-level authorisation partial\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ================================================================== C
+\chapter{Detailed Test Cases}\label{app:tests}
+Inputs, expected and actual results are in Table~\ref{tab:testcases}; this appendix gives the
+preconditions and steps so that each test can be repeated.
+
+\begingroup\small
+\begin{longtable}{L{1.2cm} L{4.2cm} L{8.0cm}}
+\caption{Test preconditions and steps}\label{tab:testdetail}\\
+\toprule
+\textbf{ID} & \textbf{Preconditions} & \textbf{Steps}\\
+\midrule\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Preconditions} & \textbf{Steps}\\
+\midrule\endhead
+\bottomrule\endlastfoot
+TC-01--04 & Backend container & \code{pytest backend/tests/test\_registry.py}: load the registry; plan models in dependency order; copy the NDVI template under a new key and run it on a 64$\times$64 synthetic raster; run the yield placeholder.\\
+TC-05, 06 & Stack running; AOI~1 layers published & Request a zoom-12 tile of the crop-type layer, then a tile outside the raster; repeat a tile and read \code{X-Cache-Status}.\\
+TC-07 & Crop-type layer on AOI~1 & \code{GET /api/v1/stats?layer=\ldots}; compare class areas with the dashboard.\\
+TC-08 & Crop-type and cropland layers visible & \code{GET /api/v1/point} at a pivot field; click the same field in the browser.\\
+TC-09 & Live Map & Choose ``Apples'' in the Filter chip; request the tile with \code{?classes=}.\\
+TC-10 & Field regions layer & HTTP range request with an \code{Origin} header to the PMTiles URL.\\
+TC-11, 12 & 77-band composite; small test file & Signed upload, complete with cropland, crop type and NDVI; poll the job; re-run the models on the existing AOI~1 image and time the job.\\
+TC-13 & 7-band GeoTIFF & Upload and complete; read the job error and check that no area was created.\\
+TC-14 & Stack running (Iteration 1) & \code{make benchmark}.\\
+TC-15 & Stack stopped & \code{docker compose down}, then \code{up -d}; poll \code{/health}; read the registry status.\\
+TC-16, 17 & Model track's loaders and packaged models & Predict the same pixels with the platform plug-in and the model team's loader; compare probabilities and classes.\\
+TC-18 & Saved outputs of the sequential code & Run AOI~1 with the parallel code; compare both maps pixel by pixel.\\
+TC-19 & AOI~1 composite & Write the COG in one pass and in two steps; compare bands 1, 36 and 77 and the file profile.\\
+TC-20 & New run finished & Read the prewarm log; request the first screen's tiles and their cache status and time.\\
+TC-21 & Tile cache bypassed & Load test with 32 simultaneous users on uncached tiles, before and after the tile-server change.\\
+TC-22 & Live Map in the browser & Open Analyze, start a run, close with Esc, reopen; check the URL and the kept state.\\
+TC-23 & New crop-type layer & Rebuild field regions; search ``Apples'' in the field search.\\
+TC-24, 25 & CDL 2022 for AOI~1 & Compare the platform's crop-type and cropland outputs with the CDL, pixel by pixel (comparison scripts).\\
+\end{longtable}
+\endgroup
+
+\textbf{Iteration 1 crop-type study (model track, two AOIs).} The tables below are kept from the mid
+report; they describe the Iteration-1 LightGBM study, not the integrated models.
+
+\begingroup\small
+\begin{longtable}{L{3.2cm} r r r r r r}
+\caption{Iteration 1: AOI1 per-class results (LightGBM with neighbour vote; test pixels)}\label{tab:perclass}\\
+\toprule
+\textbf{Class} & \textbf{Test px} & \textbf{On edges} & \textbf{F1 bench.} & \textbf{F1 final} & \textbf{Recall int.} & \textbf{Recall edge}\\
+\midrule\endfirsthead
+\toprule
+\textbf{Class} & \textbf{Test px} & \textbf{On edges} & \textbf{F1 bench.} & \textbf{F1 final} & \textbf{Recall int.} & \textbf{Recall edge}\\
+\midrule\endhead
+\bottomrule\endlastfoot
+Alfalfa & 19,789 & 40.0\% & 0.829 & 0.845 & 0.960 & 0.504\\
+Corn & 14,830 & 41.5\% & 0.821 & 0.819 & 0.965 & 0.637\\
+Potatoes & 14,277 & 35.1\% & 0.883 & 0.860 & 0.971 & 0.684\\
+Other Hay & 9,061 & 58.6\% & 0.707 & 0.722 & 0.949 & 0.535\\
+Winter Wheat & 7,703 & 47.3\% & 0.774 & 0.792 & 0.967 & 0.598\\
+Apples & 7,698 & 60.6\% & 0.620 & 0.644 & 0.866 & 0.415\\
+Sweet Corn & 7,149 & 44.1\% & 0.682 & 0.709 & 0.963 & 0.584\\
+Dry Beans & 5,345 & 50.8\% & 0.745 & 0.743 & 0.938 & 0.714\\
+Other (rare) & 3,598 & 82.6\% & 0.239 & 0.287 & 0.595 & 0.110\\
+Peas & 2,751 & 72.0\% & 0.509 & 0.538 & 0.858 & 0.589\\
+Sod/Grass Seed & 2,490 & 42.2\% & 0.715 & 0.706 & 0.951 & 0.731\\
+Onions & 2,292 & 25.9\% & 0.911 & 0.913 & 0.998 & 0.737\\
+Spring Wheat & 1,506 & 51.3\% & 0.550 & 0.741 & 0.997 & 0.429\\
+Fallow/Idle & 749 & 99.5\% & 0.269 & 0.289 & n/a & 0.517\\
+\end{longtable}
+\endgroup
+
+\begin{table}[htbp]
+\centering\small
+\caption{Iteration 1: AOI2 per-class results (LightGBM with neighbour vote)}
+\label{tab:perclass2}
+\begin{tabular}{L{3.2cm} r r r r r}
+\toprule
+\textbf{Class} & \textbf{Test px} & \textbf{Recall} & \textbf{Precision} & \textbf{F1 final} & \textbf{F1 bench.}\\
+\midrule
+Canola & 52,527 & 0.979 & 0.975 & 0.977 & 0.972\\
+Spring Wheat & 47,912 & 0.921 & 0.955 & 0.938 & 0.925\\
+Soybeans & 20,268 & 0.912 & 0.902 & 0.907 & 0.901\\
+Fallow/Idle & 14,051 & 0.840 & 0.841 & 0.840 & 0.817\\
+Barley & 3,255 & 0.614 & 0.740 & 0.671 & 0.581\\
+Dry Beans & 2,584 & 0.886 & 0.825 & 0.854 & 0.792\\
+Peas & 2,255 & 0.875 & 0.620 & 0.726 & 0.707\\
+Other (rare) & 1,259 & 0.659 & 0.414 & 0.509 & 0.428\\
+Sunflower & 811 & 0.783 & 0.837 & 0.809 & 0.712\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Iteration 1: AOI1 accuracy by subset of test pixels (accuracy \% / macro-F1)}
+\label{tab:subsets}
+\begin{tabular}{L{5.6cm} r c c c}
+\toprule
+\textbf{Pixels counted} & \textbf{Share} & \textbf{Benchmark} & \textbf{Improved} & \textbf{+ vote}\\
+\midrule
+All test pixels (headline) & 100.0\% & 74.1 / 0.661 & 75.6 / 0.685 & 76.1 / 0.686\\
+Same-label patch $\geq$ 10 px (0.9 ha) & 84.5\% & 83.3 / 0.725 & 85.0 / 0.756 & 86.4 / 0.771\\
+Same-label patch $\geq$ 50 px (4.5 ha) & 79.2\% & 86.6 / 0.807 & 88.3 / 0.849 & 90.0 / 0.867\\
+Interior pixels (3$\times$3 same label) & 53.0\% & 93.8 / 0.825 & 94.9 / 0.853 & 95.2 / 0.856\\
+Deep interior (5$\times$5 same label) & 36.2\% & 96.4 / 0.927 & 97.1 / 0.952 & 97.4 / 0.955\\
+\bottomrule
+\end{tabular}
+\end{table}
+Subsets use only the reference labels, never model output; they describe where errors are and are not
+a better score. The all-pixel number is always quoted first.
+
+% ================================================================== D
+\chapter{Repository and Contribution Evidence}\label{app:repo}
+\begin{table}[p]
+\centering\small
+\caption[Platform repository history (geocrop-platform, branch main)]{Platform repository history (\code{geocrop-platform}, branch \code{main})}
+\label{tab:commits}
+\begin{tabularx}{\textwidth}{L{1.8cm} L{1.9cm} Y}
+\toprule
+\textbf{Commit} & \textbf{Date} & \textbf{Message}\\
+\midrule
+\code{f056a54} & 2026-10-14 & Step 0: repo skeleton, env example, data fetch script\\
+\code{1ec3dc9} & 2026-10-14 & Backend, model registry, tile service, React app, compose stack and docs\\
+\code{fae4751} & 2026-10-14 & Initial migration, Docker fixes, MapLibre worker, verified end to end with benchmark\\
+\code{efc3c68} & 2026-10-14 & Retry MinIO connection in bucket init (fixes cold-start race)\\
+\code{1e416ed} & 2026-10-14 & Open straight to the map without sign-in; fix NaN nodata and stale page cache\\
+\code{4c631c9} & 2026-10-14 & Restyle the web app after the original GeoCrop prototype\\
+\code{f7735ba} & 2026-10-15 & Add FYP-1 mid report (LaTeX sources and compiled PDF)\\
+\code{b09996b} & 2026-10-15 & Report: incorporate proposal panel feedback (P1--P7)\\
+\code{373e223} & 2026-10-15 & Add one-page architecture vs prototype comparison\\
+\code{690039e} & 2026-10-15 & Add revised performance-focused evaluation metrics (one page)\\
+\code{e9a09ab} & 2026-10-15 & Add design artifacts and design evolution document\\
+\code{cef9acc} & 2026-11-15 & Add FYP poster\\
+\code{0ad9e73} & 2026-11-16 & Live Map: open Analyze Imagery as a pop-up instead of leaving the map\\
+\code{7e63352} & 2026-11-23 & Replace the cropland model with the class-weighted LSTM; keep the Random Forest as a disabled backup\\
+\code{e14dd9c} & 2026-11-23 & Cropland comparison on AOI 1; faster imagery and integer storage for 77-band composites\\
+\code{210861d} & 2026-12-02 & Replace the crop-type model with InceptionTime; keep the Random Forest as a disabled backup\\
+\code{eb96a58} & 2026-12-02 & Add AOI 1 side-by-side maps: USDA CDL 2022 against the cropland and crop-type models\\
+\code{aa98cd9} & 2026-12-03 & Remove the old Random Forest models; accept only the 77-band monthly composite; rebuild field regions from InceptionTime\\
+\code{7907a96} & 2026-12-06 & Parallel computing and efficiency: one-pass ZSTD COGs, parallel block inference, parallel models, tile prewarming, tile server tuning\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Prototype repository history (proposal stage)}
+\label{tab:protocommits}
+\begin{tabularx}{\textwidth}{L{1.8cm} L{1.9cm} Y}
+\toprule
+\textbf{Commit} & \textbf{Date} & \textbf{Message}\\
+\midrule
+\code{f10912e} & 2026-09-01 & Initial Django project\\
+\code{4dfe6b3} & 2026-09-05 & Update frontend to look slight professional\\
+\code{02f9e00} & 2026-09-05 & Add render setup\\
+\code{bab4d9e} & 2026-09-05 & Add Django dependencies\\
+\code{0788e6f} & 2026-09-05 & Trigger Vercel deployment\\
+\code{b4ed861} & 2026-09-05 & Add requirements.txt for Render deployment\\
+\code{b9b63cd} & 2026-09-08 & Add changes\\
+\code{3760eae} & 2026-09-08 & Add changes to the crop result file\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Platform repository structure.}
+\begin{verbatim}
+geocrop-platform/
+  backend/   app/ (api, core, db, services, workers, cli)
+             model_registry/ (models/, parallel.py),
+             alembic/, tests/
+  tiles/     TiTiler-based tile service
+  web/       React app and nginx.conf
+  ml/        extended training scripts
+  tools/     to_cog.py, build_boundaries.py,
+             benchmark_tiles.py, composite and
+             comparison scripts
+  infra/     MinIO initialisation, Nginx reference
+  docs/      architecture, status, upgrade path, report
+  docker-compose.yml, Makefile, .env.example
+\end{verbatim}
+
+% ================================================================== E
+\chapter{Additional Design Diagrams}\label{app:diagrams}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[every node/.style={font=\scriptsize}]
+\node[box, text width=4.6cm] (web) at (0,0) {\textbf{web} (Nginx 1.27)\\built React app, proxy, tile cache; port 8080};
+\node[box, text width=3.6cm] (api) at (-4.2,-2.0) {\textbf{api} (FastAPI)\\Alembic upgrade at start; port 8000};
+\node[box, text width=3.2cm] (tiles) at (4.2,-2.0) {\textbf{tiles} (TiTiler)\\4 worker processes; port 8001};
+\node[box, text width=3.4cm] (worker) at (0,-4.0) {\textbf{worker} (Celery)\\queues: ingest, models; tile prewarm};
+\node[box, text width=2.9cm] (init) at (4.2,-4.0) {\textbf{minio-init}\\creates bucket; public read for vectors};
+\node[dbox, minimum width=3.0cm] (pg) at (-4.2,-6.2) {\textbf{postgres}\\PostGIS 16-3.4; 5432};
+\node[dbox, minimum width=2.4cm] (redis) at (0,-6.2) {\textbf{redis} 7\\broker};
+\node[dbox, minimum width=2.8cm] (minio) at (4.2,-6.2) {\textbf{minio} (S3)\\9000 / 9001};
+\node[box, text width=11.6cm, fill=gray!8] (vol) at (0,-7.75) {Named volumes: pgdata (postgres), miniodata (minio), nginxcache (web); bind mount ./data for sample imagery};
+\draw[arr] (web) -- (api); \draw[arr] (web) -- (tiles);
+\draw[arr] (api) -- node[lbl]{SQL} (pg);
+\draw[darr] (api.south) ++(1.0,0) |- node[lbl,pos=0.75]{enqueue} (worker.west);
+\draw[arr] (worker) -- (redis);
+\draw[arr] (worker.south west) -- (pg.north east);
+\draw[arr] (worker.south east) -- (minio.north west);
+\draw[arr] (tiles.east) -- ++(1.0,0) |- node[lbl,pos=0.25]{range reads} (minio.east);
+\draw[darr] (init) -- node[lbl]{setup} (minio);
+\end{tikzpicture}
+\caption{Deployment view of the Docker Compose stack}
+\label{fig:deploy}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=0.35cm, every node/.style={font=\scriptsize}]
+\node[box, text width=2.3cm] (p1) {Plan models\\(topological sort)};
+\node[box, text width=2.3cm, right=of p1] (p2) {Create run;\\build context};
+\node[box, text width=2.3cm, right=of p2] (p3) {Validate input\\(bands, artifacts)};
+\node[box, text width=2.3cm, right=of p3] (p4) {Run task\\(parallel blocks)};
+\node[box, text width=2.3cm, below=0.7cm of p4] (p5) {COG, upload,\\layer + statistics};
+\node[box, text width=2.3cm, left=of p5] (p6) {Store metrics;\\step done};
+\node[box, text width=2.3cm, left=of p6] (p7) {Next model or\\job done};
+\node[box, text width=2.3cm, left=of p7, fill=red!6] (p8) {Fail job with\\reason};
+\draw[arr] (p1)--(p2); \draw[arr] (p2)--(p3); \draw[arr] (p3)--(p4); \draw[arr] (p4)--(p5);
+\draw[arr] (p5)--(p6); \draw[arr] (p6)--(p7);
+\draw[darr] (p3.south) .. controls +(0,-0.9) and +(0.8,0.4) .. node[lbl,pos=0.5]{problems} (p8.north east);
+\draw[darr] (p7.north) -- node[lbl,left]{more} (p7.north |- p2.south) -- (p2.south);
+\end{tikzpicture}
+\caption{Activity of a model run inside the worker}
+\label{fig:activity}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\fbox{\includegraphics[width=0.88\textwidth]{figures/it1_shot_analyze.png}}
+\caption{Iteration 1: Analyze Imagery as a separate page (now also a pop-up, Fig.~\ref{fig:it2analyze})}
+\label{fig:shot-analyze}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\fbox{\includegraphics[width=0.88\textwidth]{figures/it1_shot_models.png}}
+\caption{Iteration 1: Models page with the earlier baseline models}
+\label{fig:shot-models}
+\end{figure}
+
+% ================================================================== F
+\chapter{Meeting and Progress Evidence}\label{app:meetings}
+\begin{table}[htbp]
+\centering\small
+\caption{Progress evidence from dated project artefacts}
+\label{tab:progressevidence}
+\begin{tabularx}{\textwidth}{L{2.4cm} Y L{4.2cm}}
+\toprule
+\textbf{Date (2026)} & \textbf{Progress} & \textbf{Artefact}\\
+\midrule
+1--8 Sep & Proposal-stage prototype implemented & Prototype repository commits\\
+7--8 Sep & Proposal written & Proposal document and \LaTeX{} source\\
+11 Sep & Proposal defence & Proposal slides (F26-155-GeoCrop)\\
+14 Sep & Defence result: Approved with Minor Modifications; panel comments P1--P7 & FYP Committee e-mail\\
+Sep--Oct & Crop-type experiments, runs 1--3 & Research notebooks\\
+14 Oct & Crop-type results and paper comparison & Results report (prepared by Saneed Ullah)\\
+14 Oct & Platform architecture implemented and verified & Platform repository commits; benchmark\\
+15 Oct & Workflow resource measurement (P4) & Measurement script; Table~\ref{tab:resources}\\
+15 Oct & Mid report and design documents & Platform commits \code{f7735ba}--\code{e9a09ab}\\
+Mid evaluation & Conducted by the supervisor; comment on performance evaluation, improvements and acceptance criteria (M1--M3) & Mid-evaluation form\\
+16 Nov & Analyze pop-up on the Live Map & Commit \code{0ad9e73}\\
+22 Nov & Cropland model selection report and package (Saneed Ullah) & Selection report\\
+23 Nov & LSTM cropland integrated and compared on AOI~1 & Commits \code{7e63352}, \code{e14dd9c}; comparison report\\
+30 Nov & Crop-type model packaged (Taha Bashir Awan) & CroptypeModel repository\\
+2--3 Dec & InceptionTime integrated, compared; old models removed & Commits \code{210861d}, \code{eb96a58}, \code{aa98cd9}; comparison report\\
+6 Dec & Parallel computing and efficiency measured & Commit \code{7907a96}; performance report with raw data\\
+Dec & FYP-1 final report & This document\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Supervisor meeting record (to be completed and signed by the team)}
+\label{tab:meetings}
+\begin{tabularx}{\textwidth}{L{2.0cm} L{3.0cm} Y L{2.6cm}}
+\toprule
+\textbf{Date} & \textbf{Attendees} & \textbf{Discussion and decisions} & \textbf{Supervisor signature}\\
+\midrule
+ & & & \\[0.8cm]
+ & & & \\[0.8cm]
+ & & & \\[0.8cm]
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Open questions prepared for the supervisors: (1) whether the server-side composite job or the
+field-boundary model should come first in FYP-2; (2) whether the final comparison with published
+work should use the CDL confidence filter next to the all-pixel score; (3) which additional areas or
+years are most useful for the cross-year test.
+
+% ================================================================== G
+\chapter{Form 13: External Tool/API/GenAI Disclosure Sheet}\label{app:form13}
+\begingroup\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{L{2.6cm} L{2.8cm} L{1.5cm} L{3.4cm} L{3.4cm}}
+\caption{Form 13 External Tool/API/GenAI Disclosure}\label{tab:form13}\\
+\toprule
+\textbf{Tool / API / model / template used} & \textbf{Used in which part?} & \textbf{Support / core category} & \textbf{Student contribution beyond tool} & \textbf{Validation / risk control}\\
+\midrule\endfirsthead
+\toprule
+\textbf{Tool / API / model / template used} & \textbf{Used in which part?} & \textbf{Support / core category} & \textbf{Student contribution beyond tool} & \textbf{Validation / risk control}\\
+\midrule\endhead
+\bottomrule\endlastfoot
+Anthropic Claude (Claude Code, AI coding assistant) & Platform code and configuration, model plug-ins, comparison and benchmark scripts, parallel-processing code, debugging, documentation and drafting of this report (architecture track) & Core-assist & Architecture, requirements, acceptance criteria, evaluation targets and all design decisions (e.g.\ which parallel techniques to apply or exclude); review and testing of generated code & 25 test cases; equivalence tests against the model team's loaders (TC-16, 17); A/B equality of outputs (TC-18, 19); measured results only; report checked against the system\\
+AI coding agent workflow files (\code{AGENTS.md}, \code{SKILLS.md}) in the CroptypeModel repository & Crop-type data processing, training and evaluation code (Taha Bashir Awan) & Core-assist (to be confirmed by Taha Bashir Awan) & Model choice, tuning, training, Test A and Test B design, ranking and packaging & Held-out blocks (Test A) and unseen areas (Test B); self-test of the packaged model\\
+Published model architectures: LSTM (Kerner et al.), InceptionTime (Fawaz et al.) and other compared models & Cropland and crop-type models~\cite{kerner2020,fawaz2020,gajardo2023} & Core-assist & Re-implementation or adaptation, training on our eight-area data, tuning, comparison of 18 cropland variants and the crop-type models & Leave-one-area-out (cropland); Test A and Test B (crop type); AOI~1 check against CDL\\
+Presto (pre-trained model) & Iteration-1 research comparison only & Support & Comparison in the two-AOI study & Not used in the platform\\
+Google Earth Engine & Iteration-1 Sentinel-2 exports & Support & AOI definition, compositing choices & Band and value checks\\
+Earth Search STAC (AWS), pystac-client & Sentinel-2 scenes for the 77-band composite & Support & Composite script (scene selection, cloud masking with SCL, monthly medians) & Band order and scaling matched to the model's training input\\
+USDA CDL, USDA NASS & Training and evaluation labels; yield statistics (planned) & Support & Label preparation, class mapping & CDL treated as a model output; agreement reported, not ground truth\\
+Open-source platform software (TiTiler, MapLibre, FastAPI, PostGIS, Celery, MinIO, React, Nginx, PyTorch, GDAL/rasterio) & Platform services, tiles, inference & Support & Architecture, integration, data model, plug-in registry, processing pipeline, portal & Integration and end-to-end tests; benchmarks\\
+Playwright with Chrome & Report screenshots and UI checks & Support & Scripts and scenarios & Screenshots taken from the running system\\
+Docker, Git, Jupyter / Kaggle notebooks, \LaTeX{} & Deployment, version control, experiments, documentation & Support & All configuration and content & Reproducible stack (\code{docker compose up})\\
+\end{longtable}
+\endgroup
+
+\textbf{Student declaration.} We confirm that the above disclosure is accurate to the best of our
+knowledge. Hiding core tool/API/GenAI use may lead to mark deduction, re-defense, re-scoping or
+academic integrity action.
+
+\vspace{0.6cm}
+\begin{tabular}{|L{5.6cm}|L{5.0cm}|L{3.0cm}|}
+\hline
+\textbf{Member} & \textbf{Signature} & \textbf{Date}\\\hline
+Huzaifa Bin Khalid (22I-2332) & & \\[0.7cm]\hline
+Taha Bashir Awan (23I-0824) & & \\[0.7cm]\hline
+Saneed Ullah (23I-2568) & & \\[0.7cm]\hline
+\end{tabular}

@@ -1,0 +1,211 @@
+\chapter{Feedback and Iteration Plan}
+
+\section{Proposal Feedback Summary}\label{sec:feedback}
+The proposal defence result was sent by the FYP Committee on 14 September 2026. The decision for
+F26-155-GeoCrop was \textbf{Approved with Minor Modifications}. The panel's comments are summarised
+below; each is numbered P1--P7 and tracked in the action register.
+\begin{enumerate}[label=\textbf{P\arabic*.}, leftmargin=1.1cm]
+  \item \textbf{Clarify the intended goals.} The proposal claimed crop mapping, GIS integration and
+        real-time estimation without stating clearly what each meant.
+  \item \textbf{Improve the evaluation metrics.} The proposed criteria did not measure the actual
+        challenges of the project.
+  \item \textbf{Measure the real challenges: computational performance, a lightweight system and
+        usability.} The panel stated that the evaluation criteria were wrong, and that usability,
+        performance and integration are the main concerns.
+  \item \textbf{Analyse feasibility.} The complexity and resource requirements of the complete
+        workflow had not been analysed beforehand.
+  \item \textbf{Do not run everything in a single flow.} The computational and space requirements are
+        high enough that running the entire process in a single flow may not be practical.
+  \item \textbf{Integration of huge datasets.} Large datasets are not easy to load and use together.
+  \item \textbf{Work on presentation skills.}
+\end{enumerate}
+The panel also asked the team to incorporate all changes it suggested. These comments set the agenda
+for Iteration 1. The architecture track answered P3--P6 by redesigning the platform around
+performance, light weight and integration, and measuring each one. The model track answered P2--P4
+by changing the evaluation protocol and selecting the model on cost as well as accuracy.
+
+Two further sources of actions followed, besides the mid evaluation (Section~\ref{sec:midfeedback}). During Iteration 2 the supervisor asked the team to apply
+parallel computing techniques for performance optimisation and to show their effect with
+measurements (S1). The team's own review after the defence found further issues: the prototype could not run models on
+uploaded images, the first evaluation used an optimistic random pixel split, models would keep
+changing during the project, and the iteration plan in the proposal slides no longer matched the
+order in which the work had to be done. These items are recorded separately in the register, with
+their source.
+
+\section{Mid Evaluation Feedback}\label{sec:midfeedback}
+The FYP-1 mid evaluation was conducted by the supervisor. The presentation comment for
+F26-155-GeoCrop was: \emph{``Incorporate the suggestions regarding performance evaluation,
+improvements, and the proper acceptance criteria for them.''} No separate supervisor feedback was
+recorded on the form. The comment has three parts, tracked as M1--M3:
+\begin{enumerate}[label=\textbf{M\arabic*.}, leftmargin=1.1cm]
+  \item \textbf{Performance evaluation.} Each step of the pipeline was profiled and measured before
+        and after each change with A/B runs; end-to-end runs, first view and a tile load test were
+        measured on the live system (Section~\ref{sec:parallel}, Tables~\ref{tab:parallel} and~\ref{tab:it2e2e}).
+  \item \textbf{Improvements.} Ten parallel computing and efficiency techniques were implemented and
+        measured (Table~\ref{tab:parallel}); a full AOI~1 run went from about 60~s to 38~s.
+  \item \textbf{Acceptance criteria.} Explicit criteria with targets were defined for the
+        improvements and checked against the measurements (Table~\ref{tab:perfaccept}); the
+        performance rows of the evaluation criteria were extended (Table~\ref{tab:evalcriteria}).
+\end{enumerate}
+
+\section{Action Register}
+The full register in the handbook's Form~10 format (raised at, owner, due, status, evidence) is in
+Appendix~\ref{app:register}. Table~\ref{tab:register} summarises it at the end of FYP-1.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Action register at the end of FYP-1 (summary of Form~10, Appendix~\ref{app:register})}
+\label{tab:register}
+\begin{tabularx}{\textwidth}{L{0.8cm} L{3.6cm} Y L{1.3cm} L{1.7cm}}
+\toprule
+\textbf{No.} & \textbf{Feedback / required change} & \textbf{Action taken} & \textbf{Status} & \textbf{Evidence}\\
+\midrule
+P1 & Clarify the intended goals. & Objectives restated with measurable targets; ``real-time'' defined as near real time once the input exists; scope split by phase. & Done & Sec.~\ref{sec:goals}\\
+P2, P3 & Evaluation must measure performance, light weight, usability and integration. & Criteria rewritten with metric and target; performance, cost and integration measured in both iterations. The usability study with users has not been run. & Partly & Table~\ref{tab:evalcriteria}\\
+P4 & Analyse feasibility and resource requirements. & Every stage measured; the 1.5~GB crop-type Random Forest (3.1~GB RAM) was the bottleneck and was replaced by InceptionTime (0.67~MB; about 1~GB peak RAM in the crop-type stage). & Done & Tables~\ref{tab:resources}, \ref{tab:it2models}\\
+P5 & A single-flow process is not practical. & Separate queued stages; models run in parallel where independent; tiles served on demand and pre-generated. & Done & Sec.~\ref{sec:parallel}\\
+P6 & Huge datasets are hard to load and use together. & Only visible tiles are sent (337~KB per screen instead of 43.3~MB). & Done & Table~\ref{tab:benchmark}\\
+P7 & Presentation skills. & Demonstration script on the running system; each member presents their own track. & In progress & Sec.~\ref{sec:demo}\\
+M1 & Mid evaluation: performance evaluation. & Per-step A/B timing, end-to-end runs, first view, tile load test. & Done & Sec.~\ref{sec:parallel}\\
+M2 & Mid evaluation: improvements. & Ten techniques implemented; full run 60~s to 38~s, first view 484~ms to 7~ms. & Done & Table~\ref{tab:parallel}\\
+M3 & Mid evaluation: proper acceptance criteria for them. & Eight criteria with targets, checked against the measurements; one partly met. & Done & Table~\ref{tab:perfaccept}\\
+S1 & Supervisor: apply parallel computing and show its effect. & Eleven techniques assessed; ten implemented and measured with before/after A/B runs; outputs unchanged. & Done & Sec.~\ref{sec:parallel}\\
+T1 & Team: uploaded images were never analysed. & Background pipeline; AOI~1 run now 38~s. & Done & TC-11\\
+T2 & Team: random pixel split overstates accuracy. & Spatial blocks (Iteration 1); held-out blocks and unseen areas for the integrated models. & Done & Sec.~\ref{sec:it2models}\\
+T3 & Team: models will keep changing. & Registry; both models were swapped by plug-in folders only. & Done & TC-03\\
+T5 & Team: integrate the selected models. & LSTM cropland and InceptionTime crop type integrated; old models compared, then removed. & Done & Ch.~\ref{ch:iter2}\\
+T6 & Team: cross-area test. & Done by the model track (leave-one-area-out for cropland; Test B for crop type). & Done & Table~\ref{tab:it2models}\\
+T7 & Team: CDL confidence rule. & Not done; moved to FYP-2. & Open & Ch.~\ref{ch:remaining}\\
+T8 & Team: multi-image upload. & Not done; moved to FYP-2. & Open & Ch.~\ref{ch:remaining}\\
+T9 & Team: eight-layer test (NFR-P3). & Not measured yet. & Open & Ch.~\ref{ch:remaining}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Iteration Strategy}
+Development is iterative and time-boxed. Each iteration ends with a working, demonstrable increment,
+a short evaluation, and an updated plan. Work proceeds on two parallel tracks that meet at the end of
+each iteration:
+\begin{itemize}
+  \item \textbf{Architecture track} (platform): data flow, storage, processing, map delivery,
+        interface and performance. Risk: performance and integration.
+  \item \textbf{Model track} (research): data preparation, model comparison and evaluation. Risk:
+        accuracy, generalisation and cost.
+\end{itemize}
+The two tracks share one contract: a model is a plug-in that reads an aligned image and writes a
+georeferenced raster. Iteration 2 used exactly this contract: both new models entered the
+platform as plug-in folders, without changes to the API, database schema or interface.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Iteration plan (status at the end of FYP-1)}
+\label{tab:iterations}
+\begin{tabularx}{\textwidth}{L{2.0cm} L{2.6cm} Y L{1.6cm}}
+\toprule
+\textbf{Iteration} & \textbf{Period} & \textbf{Focus} & \textbf{Status}\\
+\midrule
+Iteration 1 & Sep -- mid-Oct 2026 (FYP-1, to mid evaluation) & Base architecture with implementation and benchmark; crop-type model evaluation on two AOIs. & Done\\
+Iteration 2 & mid-Oct -- Dec 2026 (FYP-1, to final) & Integrate the selected cropland and crop-type models on the 77-band input; compare with the old models; parallel computing and efficiency; Analyze pop-up; field regions from the new crop map. & Done (open items in Table~\ref{tab:it2plan})\\
+Iteration 3 & Feb -- Mar 2027 (FYP-2) & Field-boundary model and area validation; server-side composite building for an area and year; yield data and first yield model. & Planned\\
+Iteration 4 & Apr -- May 2027 (FYP-2) & Usability study, cross-year test, end-to-end evaluation, hardening, deployment, final documentation. & Planned\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Iteration 1 Plan}\label{sec:it1plan}
+\textbf{Objectives.} (1) Replace the prototype with a base architecture that stays fast as images and
+models grow, implemented and benchmarked on real data. (2) Find a crop-type model that is accurate
+under a fair test and light enough for the platform. \textbf{Outcome.} Both met; reported in
+Chapter~\ref{ch:iter1}. Iteration 1 is reported as delivered at the mid evaluation; numbers in
+Chapter~\ref{ch:iter1} describe that state of the system.
+
+\section{Iteration 2 Plan and Outcome}\label{sec:it2plan}
+\textbf{Objectives.} Bring the selected models into the platform, strengthen the evaluation and
+measure performance improvements. Table~\ref{tab:it2plan} compares the plan made at the mid
+evaluation with what was delivered.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Iteration 2: planned at the mid evaluation against delivered}
+\label{tab:it2plan}
+\begin{tabularx}{\textwidth}{L{5.0cm} Y L{1.5cm}}
+\toprule
+\textbf{Planned} & \textbf{Delivered} & \textbf{Status}\\
+\midrule
+Package the selected crop-type pipeline as a registry model & The model track's final study selected InceptionTime instead of LightGBM; it was packaged and integrated, together with a new LSTM cropland model. & Done (changed)\\
+Monthly-composite ingestion & The platform accepts the 77-band monthly composite; a script builds it for any area and year (Earth Search). & Done\\
+CDL confidence rule & Not done. & Moved to FYP-2\\
+Cross-area test & Leave-one-area-out (cropland) and Test B (crop type) by the model track over eight areas. & Done\\
+Multi-image upload and ``all areas'' view & Not done. & Moved to FYP-2\\
+Measure serving cost of the new models on CPU & Stage times, memory and model sizes measured; parallel versions measured against the old code. & Done\\
+Usability study (P3) & Not run. & Moved to FYP-2\\
+Eight-layer test (NFR-P3) & Not measured. & Moved to FYP-2\\
+\textit{Added during the iteration:} parallel computing (S1), Analyze pop-up on the Live Map, field regions from the new crop map, removal of old models & All delivered and tested (Chapter~\ref{ch:iter2}). & Done\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Deliverables.} Updated platform (repository history in Appendix~\ref{app:repo}); cropland and
+crop-type comparison reports; performance report with raw measurements; this report.
+
+\section{Work Breakdown and Responsibilities}
+\begin{table}[htbp]
+\centering\small
+\caption{Work breakdown and ownership}
+\label{tab:wbs}
+\begin{tabularx}{\textwidth}{L{3.4cm} Y L{3.5cm}}
+\toprule
+\textbf{Work package} & \textbf{Tasks} & \textbf{Owner}\\
+\midrule
+WP1 Architecture and platform & Architecture design; performance analysis of the prototype; tile serving; storage and database design; processing pipeline; model registry; web portal; deployment configuration; benchmark. & Huzaifa Bin Khalid\\
+WP2 Model evaluation and selection & Monthly composites; evaluation protocols; model comparison and cost measurement; error analysis; cropland model selection and packaging (Saneed Ullah); crop-type model selection and packaging (Taha Bashir Awan). & Saneed Ullah, Taha Bashir Awan\\
+WP3 Comparison with literature & Reading, replicating and checking reference papers; like-for-like comparison and limits. & Saneed Ullah, Taha Bashir Awan\\
+WP4 Integration (Iteration 2) & Plug-ins for the selected models; input pipeline for the 77-band composite; comparison with the old models; field regions. & Huzaifa Bin Khalid\\
+WP5 Performance (Iteration 2) & Profiling; parallel and efficiency techniques; before/after measurement; acceptance criteria; load test. & Huzaifa Bin Khalid\\
+WP6 Documentation and evaluation & Reports, demonstrations, evaluation. & Shared\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Progress Against Plan}
+\begin{table}[htbp]
+\centering\small
+\caption{Planned phases (proposal slides) against actual progress at the end of FYP-1}
+\label{tab:progress}
+\begin{tabularx}{\textwidth}{L{3.3cm} L{4.2cm} Y}
+\toprule
+\textbf{Planned (slides)} & \textbf{Planned content} & \textbf{Actual at FYP-1 final}\\
+\midrule
+Phase 1 (FYP-1) Research and data understanding & Literature review; CDL/AOI analysis; satellite data acquisition & Done. Monthly 2022 composites for eight AOIs prepared by the model track; AOI~1 composite rebuilt in the platform format.\\
+Phase 2 (FYP-1) Core crop mapping pipeline & Preprocessing; training dataset; baseline model; initial GIS boundary extraction & Done. Selected cropland and crop-type models integrated; field regions derived from the crop-type map as interim boundaries.\\
+Phase 3 (FYP-2) Yield and platform integration & Yield module; Web GIS; system integration & Web GIS and integration done in FYP-1. Yield remains in FYP-2.\\
+Phase 4 (FYP-2) Evaluation and finalisation & Hold-out tests; failure analysis; performance evaluation; deployment & Partly done: held-out and unseen-area tests, error analysis, performance evaluation. Usability study, final evaluation and deployment remain.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Delays, Deviations and Recovery Plan}
+\begin{itemize}
+  \item \textbf{Platform work brought forward (deviation, Iteration 1).} Web GIS and integration were
+        moved from FYP-2 to FYP-1 because the prototype did not scale and the panel named
+        performance, light weight, usability and integration as the main concerns.
+  \item \textbf{Crop-type model changed (deviation, Iteration 2).} The mid report proposed LightGBM from a
+        two-AOI study. The model track's eight-area study found six deep models ahead of every Random
+        Forest and selected InceptionTime as the lightest model tied with the best.
+  \item \textbf{One input for both models (deviation).} The single-date 7-band input of Iteration 1 was
+        dropped; only the 77-band monthly composite is accepted. The old Random Forests were compared
+        and then removed.
+  \item \textbf{Input building is slow without a server (risk).} Building AOI~1's composite took about
+        7 hours on a home connection; server-side building is planned for FYP-2.
+  \item \textbf{Open Iteration-2 items (delay).} CDL confidence rule, multi-image upload, usability study
+        and the eight-layer test moved to FYP-2.
+  \item \textbf{Boundary model not started (delay).} Field regions from the crop-type map remain the
+        interim boundary layer.
+  \item \textbf{AI-assisted implementation (deviation from the stated GenAI boundary).} The proposal
+        limited generative AI to documentation; an AI coding assistant was also used for parts of the
+        platform implementation in both iterations, under the team's design and review
+        (Section~\ref{sec:tools-assisted}, Appendix~\ref{app:form13}).
+\end{itemize}
+\textbf{Recovery.} FYP-2 starts with server-side composite building (which removes the input
+bottleneck) and the usability study, then the boundary and yield models through the existing
+registry.

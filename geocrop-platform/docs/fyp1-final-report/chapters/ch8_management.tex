@@ -1,0 +1,210 @@
+\chapter{Project Management and Development Evidence}
+
+\section{Work Completed}
+\textbf{Iteration 1 (to the mid evaluation).}
+\begin{itemize}
+  \item Literature review (15 summarised studies) and crop-type paper comparison.
+  \item Proposal prototype analysed and its rendering bottleneck measured.
+  \item New platform with seven containerised services, model registry, processing pipeline, tile
+        service and Web GIS portal; rendering benchmark; 15 platform test cases.
+  \item Two-AOI crop-type study: spatial protocol, eleven models with cost, improvements, error analysis.
+\end{itemize}
+\textbf{Iteration 2 (to the FYP-1 final).}
+\begin{itemize}
+  \item Eight-area model selection by the model track: cropland by Saneed Ullah (18 variants,
+        leave-one-area-out; LSTM selected) and crop type by Taha Bashir Awan (six tuned deep models plus earlier models on Test A and Test B;
+        InceptionTime selected) with packaged, self-tested models.
+  \item Both models integrated as plug-ins on the 77-band input, with equivalence tests; old models
+        compared on AOI~1 and then removed; 77-band composite of AOI~1 built with Earth Search.
+  \item Parallel computing and efficiency: ten techniques implemented and measured with A/B runs and
+        checked against acceptance criteria (mid-evaluation comment).
+  \item Analyze Imagery pop-up on the Live Map; field regions rebuilt from the new crop map; first-time
+        setup rewritten for the new input.
+  \item Comparison reports (cropland, crop type), performance report with raw data, 25 test cases.
+\end{itemize}
+
+\section{Work Remaining}
+\begin{itemize}
+  \item Server-side composite building for a chosen area and year (removes the 7-hour home-network
+        bottleneck).
+  \item Usability study with users; eight-layer test; CDL confidence rule; multi-image upload.
+  \item Field-boundary model and boundary/area validation (IoU, area error, acreage against NASS).
+  \item Yield data and yield model ($R^2$, RMSE, MAE).
+  \item Cross-year test (e.g.\ 2023 with native 30~m CDL); hardening (signed tile access, required
+        sign-in, input checks of band order and scaling), deployment and final evaluation.
+\end{itemize}
+
+\section{Individual Responsibilities}
+\begin{table}[htbp]
+\centering\small
+\caption{Individual responsibilities}
+\label{tab:resp}
+\begin{tabularx}{\textwidth}{L{3.4cm} L{3.0cm} Y}
+\toprule
+\textbf{Member} & \textbf{Role} & \textbf{Responsibilities}\\
+\midrule
+Huzaifa Bin Khalid (22I-2332) & Architecture and performance & System architecture; data and storage design; tile delivery; processing pipeline; model registry; Web GIS portal; integration of the selected models; comparison of old and new models in the platform; parallel computing and efficiency; benchmark, load and end-to-end testing.\\
+Saneed Ullah (23I-2568) & Cropland model & Iteration 1: two-AOI crop-type study with Taha. Iteration 2: cropland model: replication of five published studies, 18 variants with leave-one-area-out, selection, retraining and packaging of the LSTM; selection report.\\
+Taha Bashir Awan (23I-0824) & Crop-type model & Iteration 1: two-AOI crop-type study with Saneed. Iteration 2: crop-type model: data processing, hyperparameter search, training of six deep models, Test A and Test B, ranking, packaging of InceptionTime (CroptypeModel repository).\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Contribution of Each Team Member}
+\textbf{Huzaifa Bin Khalid} designed the base architecture with performance as the main constraint,
+measured the prototype's rendering problem, integrated the platform technologies, designed the
+plug-in registry and processing pipeline and delivered the Web GIS portal (Iteration 1). In
+Iteration 2 he integrated the cropland and crop-type models as plug-ins with equivalence tests, ran
+the AOI~1 comparisons against the CDL, removed the old models, and profiled, parallelised and measured
+the pipeline and tile delivery, with acceptance criteria for each improvement (mid-evaluation
+comment M1--M3).
+
+\textbf{Saneed Ullah and Taha Bashir Awan} form the model track. In Iteration 1 they carried out the
+two-AOI crop-type study that led to the LightGBM recommendation. In Iteration 2 they extended the
+evaluation to eight areas and divided the work by model. \textbf{Saneed Ullah} built the cropland
+model: replication of five papers, 18 variants tested leave-one-area-out, and the selected
+class-weighted LSTM with its package and selection report. \textbf{Taha Bashir Awan} built the
+crop-type model: tuning and training of six deep models, Test A and Test B, the production pick
+and the packaged InceptionTime.
+
+All members share documentation, demonstrations and the evaluations.
+
+\section{Repository and Version Control Evidence}
+\begin{itemize}
+  \item \textbf{Prototype repository} (\code{zzzzzzzzzzzzz}): Django prototype and proposal-stage results;
+        11 commits, 1--8 September 2026.
+  \item \textbf{Platform repository} (\code{geocrop-platform}, branch \code{main}): 19 commits from
+        14 October to 6 December 2026 (Appendix~\ref{app:repo}). Large data and model files are
+        excluded from Git; \code{make data} lists what must be copied.
+  \item \textbf{Team repository} (\code{github.com/saneedkhani/GeoCrop}): the prototype in \code{geocrop/}
+        and the platform in \code{geocrop-platform/}, published on branches \code{Development} and
+        \code{main}.
+  \item \textbf{Crop-type model repository} (\code{github.com/saneedkhani/CroptypeModel}): data
+        processing, tuning, training, Test A and Test B, ranking and the packaged model (Taha Bashir Awan)~\cite{croptyperepo}.
+  \item \textbf{Cropland model package and report} (Saneed Ullah): the selected LSTM with its loader, prediction and
+        composite-building scripts, model card and selection report (22 November 2026).
+\end{itemize}
+
+\section{Milestones and Commit Evidence}
+\begin{table}[htbp]
+\centering\small
+\caption{Milestones}
+\label{tab:milestones}
+\begin{tabularx}{\textwidth}{L{2.2cm} Y L{4.0cm}}
+\toprule
+\textbf{Date (2026)} & \textbf{Milestone} & \textbf{Evidence}\\
+\midrule
+1--8 Sep & Prototype & Prototype commits \code{f10912e}--\code{3760eae}\\
+11 Sep & Proposal defence & Proposal slides; result e-mail (14 Sep)\\
+14 Oct & Platform services, registry, portal & Commits \code{f056a54}--\code{4c631c9}\\
+15 Oct & Mid report and design documents & \code{f7735ba}--\code{e9a09ab}\\
+After mid report & Mid evaluation by the supervisor (comment M1--M3) & Mid-evaluation form\\
+16 Nov & Analyze pop-up on the Live Map & \code{0ad9e73}\\
+22 Nov & Cropland model selection report and package (Saneed Ullah) & Selection report\\
+23 Nov & LSTM cropland integrated; cropland comparison & \code{7e63352}, \code{e14dd9c}\\
+30 Nov & Crop-type model packaged (Taha Bashir Awan) & CroptypeModel repository\\
+2 Dec & InceptionTime integrated; comparison and maps & \code{210861d}, \code{eb96a58}\\
+3 Dec & Old models removed; 77-band input only; field regions rebuilt & \code{aa98cd9}\\
+6 Dec & Parallel computing and efficiency, measured & \code{7907a96}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Tools and Tool-Assisted Development}\label{sec:tools-assisted}
+Standard tools were used throughout: Git, Docker, Jupyter and Kaggle notebooks, Google Earth Engine
+(Iteration~1 imagery), the Earth Search STAC catalogue (Iteration~2 composites), Playwright with
+Chrome for screenshots and \LaTeX{} for documentation. The complete disclosure in the handbook's
+Form~13 format is in Appendix~\ref{app:form13}.
+
+\textbf{AI-assisted development.} An AI coding assistant (Anthropic Claude, through Claude Code) was
+used on the architecture track in both iterations: generating parts of the platform code and
+configuration from the team's architecture and requirements, the model plug-ins, comparison and
+benchmark scripts, the parallel-processing code, diagnosing problems, and drafting documentation,
+including parts of this report. The team set the architecture, requirements, acceptance criteria,
+evaluation targets and the decisions recorded here (for example, which techniques to apply and which
+to exclude). Generated code was run, tested and reviewed against the tests and measurements reported
+here, and the team remains responsible for it. This goes beyond the proposal's stated boundary
+(generative AI for documentation and presentation only) and is recorded as a deviation. The crop-type
+model repository also contains workflow files for AI coding agents (\code{AGENTS.md}, \code{SKILLS.md});
+its use is disclosed in Form~13.
+
+\section{External Components and Dependencies}\label{sec:external}
+\begin{table}[htbp]
+\centering\small
+\caption{External components, data and licences}
+\label{tab:external}
+\begin{tabularx}{\textwidth}{L{3.6cm} Y L{3.0cm}}
+\toprule
+\textbf{Component} & \textbf{Use} & \textbf{Licence / terms}\\
+\midrule
+Sentinel-2 imagery & Model input & Copernicus open licence\\
+USDA CDL, USDA NASS & Labels, yield statistics & U.S. public domain\\
+OpenStreetMap tiles & Default basemap & ODbL, attribution shown\\
+MapLibre GL JS, react-map-gl & Map rendering & BSD-3, MIT\\
+React, Vite, TanStack Query, Zustand & Frontend & MIT\\
+FastAPI, Pydantic, SQLAlchemy, Alembic & API & MIT\\
+TiTiler, rio-tiler, rasterio, GDAL & Raster processing and tiles & MIT, BSD-3\\
+PostgreSQL, PostGIS & Database & PostgreSQL licence, GPL-2\\
+Celery, Redis & Jobs & BSD-3, BSD-3 (Redis 7)\\
+MinIO (Bitnami build) & Object storage & AGPL-3\\
+PyTorch (CPU build) & Model inference & BSD-3\\
+scikit-learn, LightGBM & Iteration-1 baseline and research comparison & BSD-3, MIT\\
+Earth Search STAC, pystac-client & Sentinel-2 scenes for the 77-band composite & Open data; Apache-2\\
+Model architectures (UnrolledLSTM; InceptionTime) & Model track implementations from the papers~\cite{gajardo2023,kerner2020,fawaz2020} & Cited\\
+Playwright & Screenshots and UI checks & Apache-2\\
+Presto (research comparison) & Pre-trained model & MIT\\
+Nginx, Docker & Edge, containers & BSD-2, Apache-2\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Risks and Mitigation}
+\begin{table}[htbp]
+\centering\small
+\caption{Risks and mitigation}
+\label{tab:risks}
+\begin{tabularx}{\textwidth}{L{3.6cm} L{1.4cm} Y}
+\toprule
+\textbf{Risk} & \textbf{Level} & \textbf{Mitigation}\\
+\midrule
+Weak generalisation to unseen areas (crop type: Test B accuracy 0.601, worst area 0.240) & High & State valid regions on the Models page; add local labels and areas; report Test B next to Test A.\\
+Other years and seasons untested & High & Cross-year test in FYP-2 (2023 CDL is native 30~m); retrain with more years if needed.\\
+CDL label noise and mixed edge pixels & High & Report agreement with CDL, not ground truth; CDL confidence rule in FYP-2.\\
+Building the 77-band input is slow without a server & High & Server-side composite job close to the data (FYP-2); cache composites per area and year.\\
+Wrong band order or scaling in an uploaded file & Medium & Only 77-band files accepted now; automatic checks (e.g.\ NDVI consistency) in FYP-2.\\
+Limited yield ground truth & High & County-level NASS data, evaluated at that scale.\\
+Usability not yet tested with users & Medium & Task-based user study with SUS in FYP-2.\\
+Laptop limits parallel speed-up (4 cores) & Low & Settings scale with cores; extra worker machines through the queue.\\
+Team time and coordination & Medium & Two tracks with one plug-in contract; iteration reviews.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Security and Privacy Considerations}
+\begin{itemize}
+  \item Passwords are hashed with bcrypt; sessions use signed JWTs; sign-in can be made mandatory with
+        one setting (currently optional so the portal opens directly, which is shown on the status
+        page).
+  \item Secrets are read from environment variables; the repository contains only an example file.
+  \item Areas and layers are filtered by owner or public flag in every catalogue query.
+  \item Upload URLs are signed, short-lived and limited to one object; only vector tiles are publicly
+        readable in storage.
+  \item The tile service applies styles from the database, not from request parameters; internal
+        routes require a service token.
+  \item Uploaded or partner-provided data is not published; result layers of uploads are private to
+        the uploading account.
+\end{itemize}
+
+\section{Current Limitations}
+\begin{itemize}
+  \item Both models are validated only for U.S. areas in April--October 2022; crop type is much weaker
+        in unseen areas, and orchards and fallow land are often missed by the cropland model.
+  \item The only input is the 77-band composite, built by a script; building it took about 7 hours on a
+        home connection. Band order and scaling of uploads are not checked automatically.
+  \item GeoCrop maps a completed season; it does not show the current state of a field.
+  \item Field regions are derived from the crop-type map, not from a boundary model; yield is not
+        implemented.
+  \item Usability has not been tested with users; the eight-layer test has not been run.
+  \item Tile URLs are not individually authorised; the system runs on one host, and the tile load test
+        covered up to 32 simultaneous users.
+\end{itemize}

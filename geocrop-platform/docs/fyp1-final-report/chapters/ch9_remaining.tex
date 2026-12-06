@@ -1,0 +1,103 @@
+\chapter{Remaining FYP Plan and FYP-2 Evaluation Plan}\label{ch:remaining}
+
+\section{Remaining Scope}
+At the end of FYP-1 the platform, the cropland model and the crop-type model are integrated and
+measured (Chapters~\ref{ch:iter2} and~\ref{ch:testing}). FYP-2 completes the satellite-to-GIS chain:
+building the model input on a server for any chosen area and year, a dedicated field-boundary model
+with area validation, yield estimation, wider evaluation (other areas and years, users), and a
+hardened, deployed system.
+
+\section{Remaining Modules and Features}
+\begin{table}[htbp]
+\centering\small
+\caption{Remaining modules and features}
+\label{tab:remaining}
+\begin{tabularx}{\textwidth}{L{3.6cm} Y L{1.6cm}}
+\toprule
+\textbf{Module} & \textbf{Feature} & \textbf{Iteration}\\
+\midrule
+M1 Data preparation & Server-side 77-band composite job for a chosen area and year; composite cache; automatic band-order and scaling check (e.g.\ NDVI consistency) & 3\\
+M2 Crop mapping & CDL confidence rule; eight-layer test; cross-year test (2023); per-area validity shown on the Models page & 3\\
+M3 Boundaries and area & Field-boundary model as a registry plug-in; polygon simplification; IoU and area error; acreage against NASS & 3\\
+M4 Yield & NASS yield preparation; yield model; county and field summaries & 3, 4\\
+M5 Processing pipeline & Multi-image upload; batch progress; mosaics & 3\\
+M8 Web GIS portal & All-areas view; compare runs; yield layers and dashboard; exports (GeoJSON, CSV) & 3, 4\\
+Hardening & Required sign-in, signed tile access, input checks, monitoring, load test, provider basemap & 4\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Remaining Iterations}
+\begin{itemize}
+  \item \textbf{Iteration 3 (Feb -- Mar 2027):} server-side composite job; field-boundary model and area
+        validation; yield data preparation and first yield model; CDL confidence rule; cross-year test;
+        multi-image upload.
+  \item \textbf{Iteration 4 (Apr -- May 2027):} yield layers and dashboard; usability study; eight-layer
+        test; end-to-end evaluation against the success criteria; hardening; deployment; final report
+        and demonstration.
+\end{itemize}
+
+\section{Implementation Plan}
+New models are added through the registry (task and manifest), as was done for the LSTM and
+InceptionTime in Iteration 2, so the API, schema and interface remain stable. The composite job reuses
+the existing Earth Search script inside a worker, close to the data, and stores composites per area and
+year. The boundary model writes a raster or polygons that the existing vector-tile builder publishes
+as PMTiles. The yield model reads the crop-type layer and satellite features and writes a continuous
+raster plus county summaries. The portal adds layer groups and dashboard panels driven by the catalogue.
+
+\section{FYP-2 Evaluation Plan}
+\begin{table}[htbp]
+\centering\small
+\caption{FYP-2 evaluation plan}
+\label{tab:evalplan}
+\begin{tabularx}{\textwidth}{L{2.6cm} Y Y L{2.6cm}}
+\toprule
+\textbf{Area} & \textbf{Baseline / comparison} & \textbf{Metrics and protocol} & \textbf{Target}\\
+\midrule
+Crop type & Current InceptionTime; Iteration-1 LightGBM; published results (Chapter~\ref{ch:research}) & Overall accuracy, macro-F1, per-class F1 on held-out blocks (Test A), unseen areas (Test B) and another year; CDL-confidence scores & No drop against Test A/B of FYP-1; report cross-year result as measured\\
+Cropland & Current LSTM; CDL & Balanced accuracy, F1, AUC; leave-one-area-out; cross-year & Report as measured\\
+Boundaries and area & CDL-derived field regions (current) & IoU/Dice against reference boundaries; area error; acreage against NASS & Better than current regions\\
+Yield & County mean (naive baseline) & $R^2$, RMSE, MAE on held-out counties or years & Better than baseline\\
+Performance & FYP-1 measurements (Table~\ref{tab:it2e2e}) & Full-run time, first view, tile latency, load test & No regression\\
+Usability & None (first study) & Task success, time, SUS with 5--8 participants (supervisors and, if possible, an agricultural user) & SUS $\geq$ 68\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Unit, integration and end-to-end tests are repeated for every release, and resource measurement
+(time, peak RAM, storage) is repeated for each new model.
+
+\section{Deployment Plan}
+The same Docker Compose stack will be deployed to a cloud virtual machine for the final
+demonstration, with a provider basemap key, required sign-in, HTTPS through the edge server and
+persistent volumes. The composite job benefits most from a machine close to the Sentinel-2 data.
+The architecture allows managed PostgreSQL, S3 storage, a CDN in front of the tile path and
+additional worker and tile replicas.
+
+\section{Tentative Timeline}
+\begin{table}[htbp]
+\centering\small
+\caption{Tentative timeline}
+\label{tab:timeline}
+\begin{tabularx}{\textwidth}{L{3.2cm} Y}
+\toprule
+\textbf{Period} & \textbf{Planned work}\\
+\midrule
+Dec 2026 & FYP-1 final report and demonstration\\
+Feb 2027 & Server-side composite job; boundary model; yield data preparation\\
+Mar 2027 & Boundary and area validation; first yield model; cross-year test; CDL confidence rule\\
+Apr 2027 & Yield in portal; usability study; eight-layer test; hardening; deployment\\
+May 2027 & Final evaluation, report and demonstration\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Expected Final Deliverables}
+\begin{itemize}
+  \item Deployed GeoCrop platform with cropland, crop-type, field-boundary and yield layers, dashboard
+        and model catalogue.
+  \item Source code repositories with tests, documentation and reproducible data preparation.
+  \item Trained models with model cards and stored metrics.
+  \item Evaluation report covering crop type, boundaries, area, yield and usability, with comparison to
+        published work.
+  \item Final FYP report, presentation and demonstration.
+\end{itemize}

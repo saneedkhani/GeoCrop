@@ -1,0 +1,29 @@
+\chapter{Conclusion}
+GeoCrop addresses the slow, manual and hard-to-scale process of mapping crops by field survey and
+GIS digitisation. Research showed that existing tools solve classification, mapping or yield in
+isolation, that many studies report optimistic accuracy from random splits, and that research
+prototypes become slow when results are shipped as large vector files: our own prototype needed
+43.3~MB and 101,435 polygons for one area.
+
+In Iteration 1 the architecture track designed and implemented a tile-based platform of seven
+containerised services: model results are stored as rasters, only visible tiles are served, heavy
+work runs in background workers and a PostGIS catalogue drives the interface. One screen of AOI~1
+needs 337~KB and cached tiles return in about 1~ms. A manifest-based registry lets new models plug in
+without changes elsewhere, and the model track's two-AOI study showed that a monthly time series is
+the key input.
+
+In Iteration 2 that registry was used as intended. The model track evaluated cropland and crop-type
+models across eight U.S. areas with tests on areas the models had not seen, and selected a
+class-weighted LSTM for cropland (mean balanced accuracy 0.865, leave-one-area-out) and InceptionTime
+for crop type (overall accuracy 0.852 and macro-F1 0.691 on held-out blocks; 0.601 accuracy on unseen
+areas). Both were integrated on one 77-band monthly input, checked against the model team's own
+loaders, and compared with the previous models on AOI~1, where crop-type agreement with the CDL rose
+from 26.1\% to 81.1\% of cropland pixels; the old models were then removed. Parallel computing and
+efficiency techniques reduced a full AOI~1 run from about 60~s to 38~s and the first view of a new
+result from 484~ms to 7~ms, with identical outputs, and the measurements show the 4-core laptop as the
+remaining limit.
+
+The main risks are label noise in the CDL, weak generalisation of crop type to unseen areas and other
+years, the cost of building the 77-band input without a server, and limited yield ground truth.
+FYP-2 continues with server-side composite building, field-boundary and yield models, cross-year and
+usability evaluation, and deployment of the hardened system.

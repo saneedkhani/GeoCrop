@@ -271,6 +271,10 @@ code { font-family: ui-monospace, SFMono-Regular, monospace; font-size: .85em; b
 .model-option .meta { display: block; font-size: .72rem; font-weight: 600; color: var(--ink-faint); }
 .progress { height: 8px; background: var(--paper); border-radius: 50px; overflow: hidden; border: 1px solid var(--line); }
 .progress > div { height: 100%; background: var(--field); transition: width .4s ease; }
+.job-timer { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1rem; margin: .75rem 0 .25rem; font-size: .88rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.job-timer strong { color: var(--ink); }
+.job-timer .icon-inline { display: inline-flex; color: var(--field); margin-right: -.6rem; }
+.step-row .state { font-variant-numeric: tabular-nums; }
 .steps-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .step-row { display: flex; align-items: center; gap: .85rem; padding: .85rem 0; border-bottom: 1px solid var(--line); font-weight: 700; font-size: .92rem; }
 .step-row:last-child { border-bottom: 0; }

@@ -3,6 +3,7 @@ import { useRef, useState, type DragEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, post, type Job } from "../api/client";
 import { useModels } from "../api/hooks";
+import { clock, useNow } from "../api/time";
 import Icon from "../components/Icon";
 import { API_URL } from "../config";
 import { useAuth } from "../store/auth";
@@ -34,13 +35,14 @@ export default function Analyze() {
       <span className="icon-tile"><Icon name="upload" size={22} /></span>
       <h1>Process Satellite Data</h1>
       <p>Upload raw Sentinel-2 imagery to map cropland and classify crops. Results appear on the live map as soon as each model finishes.</p>
-      <AnalyzeForm onStarted={(jobId) => navigate(`/processing/${jobId}`)} />
+      <AnalyzeForm onStarted={(jobId, uploadMs) => navigate(`/processing/${jobId}`, { state: { uploadMs } })} />
     </div>
   );
 }
 
 /** Upload / re-analyse form. Used by the Analyze page and the Live Map pop-up. */
-export function AnalyzeForm({ onStarted }: { onStarted: (jobId: string) => void }) {
+/** `uploadMs`: how long the file upload took (undefined for a re-analysis). */
+export function AnalyzeForm({ onStarted }: { onStarted: (jobId: string, uploadMs?: number) => void }) {
   const token = useAuth((s) => s.token);
   const fileInput = useRef<HTMLInputElement>(null);
   const { data: models } = useModels();
@@ -54,6 +56,8 @@ export function AnalyzeForm({ onStarted }: { onStarted: (jobId: string) => void 
   const [sourceId, setSourceId] = useState("");
   const [pct, setPct] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [startedAt, setStartedAt] = useState(0);
+  const now = useNow(busy, 500);
   const [error, setError] = useState<string | null>(null);
 
   const toggle = (k: string) => setSelected((s) => (s.includes(k) ? s.filter((x) => x !== k) : [...s, k]));
@@ -69,6 +73,8 @@ export function AnalyzeForm({ onStarted }: { onStarted: (jobId: string) => void 
     if (!file) return setError("Choose a satellite image first.");
     if (!selected.length) return setError("Select at least one model to run.");
     setError(null);
+    const t0 = Date.now();
+    setStartedAt(t0);
     setBusy(true);
     try {
       const up = await post<UploadRes>("/uploads", { filename: file.name, size_bytes: file.size });
@@ -84,7 +90,7 @@ export function AnalyzeForm({ onStarted }: { onStarted: (jobId: string) => void 
       setBusy(false);
       setFile(null);
       setPct(0);
-      onStarted(job.id);
+      onStarted(job.id, Date.now() - t0);
     } catch (e) {
       setError((e as Error).message);
       setBusy(false);
@@ -152,7 +158,7 @@ export function AnalyzeForm({ onStarted }: { onStarted: (jobId: string) => void 
         {error && <div className="alert error">{error}</div>}
         {busy && <div className="progress"><div style={{ width: `${pct * 100}%` }} /></div>}
         <button className="btn-primary btn-lg btn-block" onClick={run} disabled={busy}>
-          {busy ? `Uploading ${(pct * 100).toFixed(0)}%…` : <>Run Intelligence Analysis <Icon name="arrow" size={18} /></>}
+          {busy ? `Uploading ${(pct * 100).toFixed(0)}%… ${clock(now - startedAt)}` : <>Run Intelligence Analysis <Icon name="arrow" size={18} /></>}
         </button>
       </div>
 

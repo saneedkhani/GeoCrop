@@ -106,8 +106,8 @@ platform as plug-in folders, without changes to the API, database schema or inte
 \midrule
 Iteration 1 & Sep -- 15 Oct 2026 (FYP-1, to the mid evaluation) & Base architecture with implementation and benchmark; crop-type model evaluation on two AOIs. & Done\\
 Iteration 2 & after 15 Oct -- Dec 2026 (after the mid evaluation, to the FYP-1 final) & Integrate the selected cropland and crop-type models on the 77-band input; compare with the old models; parallel computing and efficiency; Analyze pop-up; field regions from the new crop map. & Done (open items in Table~\ref{tab:it2plan})\\
-Iteration 3 & Feb -- Mar 2027 (FYP-2) & Field-boundary model and area validation; server-side composite building for an area and year; yield data and first yield model. & Planned\\
-Iteration 4 & Apr -- May 2027 (FYP-2) & Usability study, cross-year test, end-to-end evaluation, hardening, deployment, final documentation. & Planned\\
+Iteration 3 & Feb -- Mar 2027 (FYP-2) & Yield estimation: model research, selection and integration into the platform. & Planned\\
+Iteration 4 & Apr -- May 2027 (FYP-2) & Server-side composite building; open Iteration-2 items; usability study, cross-year test, end-to-end evaluation, hardening, deployment, final documentation. & Planned\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -177,7 +177,7 @@ WP6 Documentation and evaluation & Reports, demonstrations, evaluation. & Shared
 \textbf{Planned (slides)} & \textbf{Planned content} & \textbf{Actual at FYP-1 final}\\
 \midrule
 Phase 1 (FYP-1) Research and data understanding & Literature review; CDL/AOI analysis; satellite data acquisition & Done. Monthly 2022 composites for eight AOIs prepared by the model track; AOI~1 composite rebuilt in the platform format.\\
-Phase 2 (FYP-1) Core crop mapping pipeline & Preprocessing; training dataset; baseline model; initial GIS boundary extraction & Done. Selected cropland and crop-type models integrated; field regions derived from the crop-type map as interim boundaries.\\
+Phase 2 (FYP-1) Core crop mapping pipeline & Preprocessing; training dataset; baseline model; initial GIS boundary extraction & Done. Selected cropland and crop-type models integrated; field boundaries and area provided by the cropland and crop-type maps and the field regions derived from them.\\
 Phase 3 (FYP-2) Yield and platform integration & Yield module; Web GIS; system integration & Web GIS and integration done in FYP-1. Yield remains in FYP-2.\\
 Phase 4 (FYP-2) Evaluation and finalisation & Hold-out tests; failure analysis; performance evaluation; deployment & Partly done: held-out and unseen-area tests, error analysis, performance evaluation. Usability study, final evaluation and deployment remain.\\
 \bottomrule
@@ -199,13 +199,14 @@ Phase 4 (FYP-2) Evaluation and finalisation & Hold-out tests; failure analysis; 
         7 hours on a home connection; server-side building is planned for FYP-2.
   \item \textbf{Open Iteration-2 items (delay).} CDL confidence rule, multi-image upload, usability study
         and the eight-layer test moved to FYP-2.
-  \item \textbf{Boundary model not started (delay).} Field regions from the crop-type map remain the
-        interim boundary layer.
+  \item \textbf{Field-boundary model dropped (deviation).} The cropland and crop-type maps already give
+        field boundaries and area, through the field regions derived from them, so a separate
+        boundary model is no longer planned; FYP-2 concentrates on yield.
   \item \textbf{AI-assisted implementation (deviation from the stated GenAI boundary).} The proposal
         limited generative AI to documentation; an AI coding assistant was also used for parts of the
         platform implementation in both iterations, under the team's design and review
         (Section~\ref{sec:tools-assisted}, Appendix~\ref{app:form13}).
 \end{itemize}
-\textbf{Recovery.} FYP-2 starts with server-side composite building (which removes the input
-bottleneck) and the usability study, then the boundary and yield models through the existing
-registry.
+\textbf{Recovery.} Iteration 3 is reserved for the yield model (research, selection and integration
+through the existing registry); Iteration 4 adds server-side composite building, which removes the
+input bottleneck, the open Iteration-2 items, the usability study and the final evaluation.

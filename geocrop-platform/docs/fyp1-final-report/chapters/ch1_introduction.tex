@@ -49,7 +49,7 @@ evaluate the methodology before adaptation to local data.
 The motivation is also practical. A crop map is only useful if people can work with it. The
 proposal-stage prototype showed that a single AOI's crop-type result, shipped as vector polygons,
 already made the map slow to load and zoom. A system meant for many images and several models
-(cropland, crop type, boundaries, yield) has to be designed for performance from the start. Better
+(cropland, crop type, field regions, yield) has to be designed for performance from the start. Better
 agricultural monitoring supports informed crop planning and food-security decisions (SDG~2,
 Zero Hunger).
 
@@ -84,8 +84,8 @@ Each objective below has a measurable target that is checked in Chapters~\ref{ch
   \item Develop and evaluate cropland and crop-type models using spatially separated test sets and
         tests on unseen areas, reporting accuracy, macro-F1 and per-class scores, compare them with
         published results, and integrate the selected models into the platform.
-  \item Derive field regions and area from model output and publish them as GIS layers with
-        geographic coordinates; add a dedicated field-boundary model in FYP-2.
+  \item Derive field regions and area from the cropland and crop-type output and publish them as GIS
+        layers with geographic coordinates.
   \item Develop a yield-estimation module evaluated with $R^2$, RMSE and MAE against USDA NASS
         records at the spatial scale for which ground truth exists.
   \item Deliver a Web GIS portal that shows one screen of results using under 1~MB of data, returns
@@ -103,8 +103,8 @@ Each objective below has a measurable target that is checked in Chapters~\ref{ch
         CDL grid, vegetation indices and monthly time series.
   \item CDL-based label preparation for the supplied AOIs, including rare-class grouping.
   \item Cropland/non-cropland and multi-class crop-type mapping with model comparison.
-  \item Field-region derivation, area statistics and vector map layers; a field-boundary model in
-        FYP-2.
+  \item Field-region derivation, area statistics and vector map layers from the cropland and crop-type
+        maps.
   \item Yield estimation using satellite features and USDA NASS history (FYP-2).
   \item A Web GIS platform: upload and processing jobs, layer catalogue, tile-based map, dashboard,
         model catalogue, system status, and user accounts.
@@ -125,7 +125,7 @@ reference labels.
 \midrule
 M1 Data acquisition and preprocessing & Build the 77-band monthly Sentinel-2 composite for an area and year (Earth Search, cloud masking, monthly median), align it to the model grid (EPSG:5070, 30~m), convert to Cloud Optimized GeoTIFF. & Working (script; server-side job in FYP-2)\\
 M2 Crop mapping & Cropland (LSTM) and crop-type (InceptionTime) models; evaluation and model selection. & Selected models integrated\\
-M3 Field regions, boundaries and area & Polygonise the crop-type map, compute area, build vector tiles; field-boundary model later. & Field regions working; model in FYP-2\\
+M3 Field regions and area & Polygonise the crop-type map, compute area per class, build vector tiles. Field boundaries and area come from the cropland and crop-type maps, so no separate boundary model is planned. & Working\\
 M4 Yield estimation & Regression on satellite features and NASS yield history. & FYP-2 (registered placeholder)\\
 M5 Processing pipeline & Upload, validation, preprocessing, background model runs, progress tracking. & Working\\
 M6 Model registry & Plug-in contract, manifests, dependency resolution, model catalogue. & Working\\
@@ -161,8 +161,7 @@ Platform developers and ML engineers & Add and update models, monitor the system
         blocks with 95\% intervals; results comparable in order of magnitude to published CDL-based
         studies for similar regions (for example 94\% South Dakota and 83\% California
         in~\cite{tran2022}).
-  \item \textbf{Boundaries and area:} spatial overlap (IoU) and area error against reference data,
-        and acreage within a stated tolerance of USDA statistics (FYP-2).
+  \item \textbf{Area:} cropland and crop-type area compared with USDA NASS acreage (FYP-2).
   \item \textbf{Yield:} $R^2$, RMSE and MAE on held-out years or counties (FYP-2).
   \item \textbf{Performance:} first visible result under 1~s, under 1~MB per screen, cold tiles
         under 300~ms, cached tiles under 50~ms, eight or more layers visible.

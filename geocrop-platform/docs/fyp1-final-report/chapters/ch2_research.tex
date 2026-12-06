@@ -122,7 +122,7 @@ designed for performance and change:
   \item \textbf{Raster-first results served as tiles.} Model outputs are stored as Cloud Optimized
         GeoTIFFs and served as small map tiles by TiTiler; vector field regions are packed as
         PMTiles. The browser downloads only what is on screen.
-  \item \textbf{A plug-in model registry.} Cropland, crop-type, boundary and yield models share one
+  \item \textbf{A plug-in model registry.} Cropland, crop-type and yield models share one
         contract; dependencies run in order; new models are added by folder and manifest.
   \item \textbf{An asynchronous processing pipeline.} Uploads go straight to object storage; Celery
         workers validate, preprocess, run models and publish each layer with statistics.
@@ -146,7 +146,7 @@ has no obvious solution, combines several knowledge areas and has interdependent
 \midrule
 Crop mapping and classification & \textit{Conflicting requirements} (accuracy against model size, speed and cost); \textit{depth of analysis} (no single best model: eleven compared, label noise, edge pixels); \textit{depth of knowledge} (ML, multispectral remote sensing, phenology); \textit{interdependence} (preprocessing and label alignment drive accuracy).\\
 \addlinespace
-Field regions, boundaries and area & \textit{Depth of knowledge} (CRS, raster/vector processing, area in projected units); \textit{interdependence} (crop-map errors propagate to polygons and acreage); \textit{consequences} (wrong acreage misleads planning).\\
+Field regions and area & \textit{Depth of knowledge} (CRS, raster/vector processing, area in projected units); \textit{interdependence} (crop-map errors propagate to polygons and acreage); \textit{consequences} (wrong acreage misleads planning).\\
 \addlinespace
 Yield estimation & \textit{Depth of analysis} (temporal features, scale of ground truth); \textit{consequences} (production forecasts); \textit{conflicting requirements} (granularity against available labels).\\
 \addlinespace
@@ -194,7 +194,7 @@ Eight model families finished within 2 points; logistic regression 4.8 points be
 Presto matched simple models but was about 660 times slower per pixel. & Reverse the earlier Presto recommendation for the U.S./CDL case.\\
 Random pixel splits leak neighbours (macro-F1 0.396 against 0.147). & Spatial 100$\times$100 block split, 3-pixel buffer, choices on validation only.\\
 89\% of errors are on field-edge pixels. & Neighbourhood inputs and a 3$\times$3 vote now; field-level classification later.\\
-Models and outputs will keep changing (cropland, crop type, boundary, yield). & Manifest-based model registry with a dependency graph and generic layer catalogue.\\
+Models and outputs will keep changing (cropland, crop type, yield). & Manifest-based model registry with a dependency graph and generic layer catalogue.\\
 On unseen areas the class-weighted LSTM beat every classic model (balanced accuracy 0.865 against 0.805 for the best, an RBF SVM). & Use the LSTM for cropland (Iteration 2).\\
 Six deep models beat every Random Forest on Test A; InceptionTime tied with the best (gap 0.0073, 95\% interval includes 0) at a quarter of its parameters. & Use InceptionTime for crop type (Iteration 2); the earlier LightGBM proposal is superseded.\\
 The old crop-type model scored 26.1\% on the 2022 monthly input (62.5\% on its own image). & Replace it rather than adapt it; accept only the 77-band input.\\

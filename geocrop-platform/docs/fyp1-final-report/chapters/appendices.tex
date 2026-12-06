@@ -23,10 +23,10 @@ P5 & Proposal defence & A single-flow process may not be practical. & Huzaifa & 
 P6 & Proposal defence & Huge datasets are hard to load and use together. & Huzaifa & FYP-1 mid & Done & Only visible tiles sent: 337~KB per screen instead of 43.3~MB (Table~\ref{tab:benchmark}). & \\
 P7 & Proposal defence & Work on presentation skills. & All & Each evaluation & In progress & Demonstration script on the running system (Sec.~\ref{sec:demo2}). & \\
 M1 & Mid evaluation (supervisor) & Incorporate suggestions regarding performance evaluation. & Huzaifa & FYP-1 final & Done & Per-step A/B timing, end-to-end, first view, load test (Sec.~\ref{sec:parallel}, Tables~\ref{tab:parallel}, \ref{tab:it2e2e}). & \\
-M2 & Mid evaluation (supervisor) & \ldots improvements. & Huzaifa & FYP-1 final & Done & Ten techniques implemented; full run about 60~s to 38~s; first view 484~ms to 7~ms. & \\
+M2 & Mid evaluation (supervisor) & \ldots improvements. & Huzaifa & FYP-1 final & Done & Ten techniques implemented; new file upload 77.5--83.3~s to 44.4--52.9~s; first view about 0.6~s to 7~ms. & \\
 M3 & Mid evaluation (supervisor) & \ldots and the proper acceptance criteria for them. & Huzaifa & FYP-1 final & Done & Eight criteria with targets (Table~\ref{tab:perfaccept}): seven met, one partly (three techniques without gain). & \\
 S1 & Supervisor (Iteration 2) & Apply parallel computing and show its effect. & Huzaifa & FYP-1 final & Done & Ten techniques implemented, before/after per step; identical outputs (Sec.~\ref{sec:parallel}, TC-18). & \\
-T1 & Team review & Uploaded images were never analysed. & Huzaifa & FYP-1 mid & Done & Background pipeline; AOI~1 run 38~s (TC-11). & \\
+T1 & Team review & Uploaded images were never analysed. & Huzaifa & FYP-1 mid & Done & Background pipeline; new AOI~1 upload 44.4--52.9~s (TC-11). & \\
 T2 & Team review & Random pixel split overstates accuracy. & Saneed, Taha & FYP-1 final & Done & Spatial blocks; held-out blocks and unseen areas (Sec.~\ref{sec:it2models}). & \\
 T3 & Team review & Models will keep changing. & Huzaifa & FYP-1 mid & Done & Plug-in registry; both models swapped by folders (TC-03). & \\
 T5 & Team review & Integrate the selected models. & All & FYP-1 final & Done & LSTM and InceptionTime integrated; old models removed (Ch.~\ref{ch:iter2}). & \\
@@ -102,7 +102,7 @@ TC-07 & Crop-type layer on AOI~1 & \code{GET /api/v1/stats?layer=\ldots}; compar
 TC-08 & Crop-type and cropland layers visible & \code{GET /api/v1/point} at a pivot field; click the same field in the browser.\\
 TC-09 & Live Map & Choose ``Apples'' in the Filter chip; request the tile with \code{?classes=}.\\
 TC-10 & Field regions layer & HTTP range request with an \code{Origin} header to the PMTiles URL.\\
-TC-11, 12 & 77-band composite; small test file & Signed upload, complete with cropland, crop type and NDVI; poll the job; re-run the models on the existing AOI~1 image and time the job.\\
+TC-11, 12 & 77-band composite (AOI~1, 180~MB); small test file & \code{tools/benchmark\_upload.py}: signed upload, complete with cropland and crop type, poll the job; re-run the models on the existing AOI~1 image and time the job.\\
 TC-13 & 7-band GeoTIFF & Upload and complete; read the job error and check that no area was created.\\
 TC-14 & Stack running (Iteration 1) & \code{make benchmark}.\\
 TC-15 & Stack stopped & \code{docker compose down}, then \code{up -d}; poll \code{/health}; read the registry status.\\

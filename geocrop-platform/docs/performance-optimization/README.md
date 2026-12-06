@@ -23,14 +23,27 @@ as A/B runs (old and new alternating, fresh process each, 2 repeats). Raw number
 
 Cached tiles (Nginx) stay at about 3 ms each (over 4,000 tiles/s with 16 users).
 
-## End to end (live system, AOI 1: cropland + crop type + NDVI, published)
+## New file upload (live system, what the demo does)
 
-| Measure | Before | After | Change |
+AOI 1 77-band composite (180 MB) uploaded through the API used by the Analyze pop-up, cropland + crop type selected.
+Three runs per version, old (commit `aa98cd9` with its tile settings) and new alternating, laptop on the charger,
+Performance power profile. Range, median in brackets. Raw data: `upload_e2e.jsonl`; script: `tools/benchmark_upload.py`.
+
+| Step | Before | After | Change |
 |---|---|---|---|
-| One job | 57.4-62.6 s | **37.5-38.0 s** | **1.6x faster** |
-| Two jobs at once | 101.0 s | **74.5 s** | 1.36x |
-| First view of a new result | 484 ms | **7 ms** | 69x |
+| Upload the file to storage | 0.4-0.6 s | 0.4 s | same |
+| Validate, convert to COG, start models | 21.4-25.3 (23.0) s | 8.9-10.5 (9.4) s | 2.4x |
+| Cropland (LSTM) | 12.1-13.3 (12.2) s | 7.9-10.1 (8.2) s | 1.5x |
+| Crop type (InceptionTime) | 41.0-46.2 (43.2) s | 26.6-31.4 (26.6) s | 1.6x |
+| **Upload to results on the map** | **77.5-83.3 (79.3) s** | **44.4-52.9 (44.6) s** | **1.8x faster** |
+| Two uploads at once | 117.2 s | 88.8 s | 1.32x |
+| First view of the new result (24 tiles, 25 s after the job) | 580-708 (629) ms | 7 ms | about 90x |
 | Stored image | 282 MB | 230 MB | -18% |
+
+On battery the firmware holds the CPU at about 2.0 GHz and the same upload took 81-87 s on the new version.
+
+Re-analysing an image already in GeoCrop (no conversion step; cropland + crop type + NDVI): 57.4-62.6 s before,
+37.5-38.0 s after; two at once 101.0 s before, 74.5 s after (`e2e.jsonl`).
 
 ## Why not more?
 
@@ -51,4 +64,4 @@ publishing). On a server with more cores, `GEOCROP_INFER_WORKERS` and extra work
 | `GEOCROP_PREWARM_TILES`, `GEOCROP_PREWARM_THREADS` | 1, 8 | 9 |
 | `TILES_WORKERS`, `TILES_GDAL_CACHEMAX` | 4, 512 | 10 |
 
-Reproduce: `tools/benchmark_pipeline.py` (stages), `tools/load_test_tiles.py` (tiles).
+Reproduce: `tools/benchmark_pipeline.py` (stages), `tools/benchmark_upload.py` (new file upload), `tools/load_test_tiles.py` (tiles).

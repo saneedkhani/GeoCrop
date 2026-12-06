@@ -63,8 +63,21 @@ def output_profile(src: rasterio.io.DatasetReader, dtype: str, nodata) -> dict:
     return prof
 
 
-def to_cog(src_path: Path, dst_path: Path, categorical: bool) -> Path:
-    rasterio.shutil.copy(
-        str(src_path), str(dst_path), driver="COG", COMPRESS="DEFLATE", BLOCKSIZE=512,
-        OVERVIEW_RESAMPLING="NEAREST" if categorical else "AVERAGE", NUM_THREADS="ALL_CPUS")
+# ZSTD (level 3) compresses faster than DEFLATE; the horizontal predictor shrinks integer imagery further.
+# Class maps keep no predictor (their values are labels, not smooth signals).
+def cog_options(categorical: bool, dtype: str) -> dict:
+    predictor = "2" if not categorical and dtype.startswith(("int", "uint")) else "NO"
+    return dict(driver="COG", COMPRESS="ZSTD", LEVEL=3, PREDICTOR=predictor, BLOCKSIZE=512,
+                OVERVIEW_RESAMPLING="NEAREST" if categorical else "AVERAGE", NUM_THREADS="ALL_CPUS")
+
+
+def to_cog(src_path, dst_path: Path, categorical: bool) -> Path:
+    """Write a Cloud-Optimized GeoTIFF from a file path or an open dataset (e.g. a WarpedVRT)."""
+    if isinstance(src_path, (str, Path)):
+        with rasterio.open(src_path) as src:
+            dtype = src.dtypes[0]
+    else:
+        dtype = src_path.dtypes[0]
+    rasterio.shutil.copy(src_path if not isinstance(src_path, Path) else str(src_path), str(dst_path),
+                         **cog_options(categorical, dtype))
     return dst_path

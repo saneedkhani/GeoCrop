@@ -14,6 +14,7 @@ celery_app.conf.update(
     task_routes={
         "geocrop.ingest": {"queue": "ingest"},
         "geocrop.run_pipeline": {"queue": "models"},
+        "geocrop.prewarm_tiles": {"queue": "default"},
     },
     task_default_queue="default",
 )

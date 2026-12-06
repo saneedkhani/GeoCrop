@@ -1,0 +1,13 @@
+{"label": "BEFORE 1 job", "jobs": 1, "wall_s": 62.6, "each": [62.6], "status": ["done"], "err": [], "job_ids": ["222fc0c0-62eb-4090-82b3-8831a3f8c1bc"]}
+{"label": "BEFORE 2 jobs at once", "jobs": 2, "wall_s": 101.0, "each": [96.9, 101.0], "status": ["done", "done"], "err": [], "job_ids": ["14d56eb2-7ee6-484b-9f17-cb12ab47d567", "73fd986e-fd7d-448d-a459-6e0b1d42c13c"]}
+{"label": "BEFORE 1 job (repeat)", "jobs": 1, "wall_s": 57.4, "each": [57.4], "status": ["done"], "err": [], "job_ids": ["9b4a8132-8b32-48f3-a25d-9e127fb87b1e"]}
+{"label": "AFTER 1 job", "jobs": 1, "wall_s": 37.5, "each": [37.5], "status": ["done"], "err": [], "job_ids": ["b7a5dcd0-a0f5-48c2-81b7-e5ef23a2efb8"]}
+{"label": "AFTER 2 jobs at once", "jobs": 2, "wall_s": 74.5, "each": [72.5, 74.5], "status": ["done", "done"], "err": [], "job_ids": ["508f288a-a93d-437b-ab06-1c37e0dee92b", "5c33a73d-fcde-4222-a3cf-98406f23fbb6"]}
+{"label": "AFTER 1 job without NDVI", "jobs": 1, "wall_s": 63.7, "each": [63.7], "status": ["done"], "err": [], "job_ids": ["347329eb-d7f5-48f2-a461-9ceb1c30c8cc"]}
+{"label": "AFTER 1 job with NDVI (repeat)", "jobs": 1, "wall_s": 42.7, "each": [42.7], "status": ["done"], "err": [], "job_ids": ["510d98fc-8a45-42b6-8879-ba2a33df7dd5"]}
+{"label": "#6 check: without NDVI", "jobs": 1, "wall_s": 35.4, "each": [35.4], "status": ["done"], "err": [], "job_ids": ["2bb533e1-ec99-40b6-8b50-db61de1d9c65"]}
+{"label": "#6 check: with NDVI (in parallel)", "jobs": 1, "wall_s": 38.0, "each": [38.0], "status": ["done"], "err": [], "job_ids": ["1642eedd-d185-4cc2-a79d-d5f789480206"]}
+{"label": "#6 check: without NDVI", "jobs": 1, "wall_s": 35.9, "each": [35.9], "status": ["done"], "err": [], "job_ids": ["39561d4a-3504-4f95-9fb9-438d5af93353"]}
+{"label": "#6 check: with NDVI (in parallel)", "jobs": 1, "wall_s": 38.0, "each": [38.0], "status": ["done"], "err": [], "job_ids": ["dfc2bdb7-ce62-4efa-a23d-599efe4d1ef8"]}
+{"label": "#11 4 jobs, 1 worker container", "jobs": 4, "wall_s": 166.0, "each": [126.5, 75.4, 166.0, 73.4], "status": ["done", "done", "done", "done"], "err": [], "job_ids": ["9b167546-f8aa-4968-a66b-a8c8e055b27b", "cdaa9213-68ed-420b-b3bf-02b5fd918e61", "21d7c624-c873-4f77-806c-d44ac37c7bf0", "196260c2-46fb-4041-90b2-ee75d51d339e"]}
+{"label": "#11 4 jobs, 2 worker containers", "jobs": 4, "wall_s": 158.4, "each": [156.1, 158.4, 156.1, 156.9], "status": ["done", "done", "done", "done"], "err": [], "job_ids": ["24feb6e4-cf5a-461f-a40c-033b8f2c3ae5", "38d17ae8-2451-4df4-a60b-13d4214a9ff3", "69e90592-19aa-46b6-89fc-7420b893f527", "cc814b68-fbc5-4a2c-8232-299a6c7a712e"]}

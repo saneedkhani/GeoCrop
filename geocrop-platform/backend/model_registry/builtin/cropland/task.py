@@ -12,6 +12,7 @@ import numpy as np
 import rasterio
 
 from model_registry.base import ModelTask, RunContext, RunResult
+from model_registry import parallel
 from model_registry.raster_io import output_profile, windows
 
 HERE = Path(__file__).parent
@@ -68,31 +69,45 @@ class CroplandLSTMTask(ModelTask):
         return problems
 
     def run(self, ctx: RunContext) -> RunResult:
+        parallel.configure_torch()
         model = load_model_safely(ctx.artifact_dir / self.manifest["artifact"])
         threshold = float((self.manifest.get("training") or {}).get("threshold", 0.5))
         out_path = ctx.out_dir / "cropland.tif"
         counts = {1: 0, 2: 0}
         prob_sum = 0.0
+
+        def compute(w, block):
+            block = block.astype("float32")
+            # Uploaded images arrive as float32 with NaN for no data; the builder writes int16 with -32768.
+            block = np.where(np.isfinite(block), np.round(block), _NODATA_I16)
+            feat, use = pc.block_features(block)
+            parallel.FEATURES.put(ctx.image_path, w, (feat, use))     # reused by crop type
+            out = np.zeros(block.shape[1] * block.shape[2], dtype="uint8")
+            p = None
+            if len(feat):
+                p = predict_proba(model, feat)
+                out[use] = np.where(p > threshold, 1, 2)
+            return out.reshape(block.shape[1], block.shape[2]), (float(p.sum()) if p is not None else 0.0)
+
         with rasterio.open(ctx.image_path) as src:
-            wins = list(windows(src))
-            with rasterio.open(out_path, "w", **output_profile(src, "uint8", 0)) as dst:
-                for i, w in enumerate(wins):
-                    block = src.read(window=w).astype("float32")
-                    # Uploaded images arrive as float32 with NaN for no data; the builder writes int16 with -32768.
-                    block = np.where(np.isfinite(block), np.round(block), _NODATA_I16)
-                    feat, use = pc.block_features(block)
-                    out = np.zeros(block.shape[1] * block.shape[2], dtype="uint8")
-                    if len(feat):
-                        p = model.predict_proba(feat)
-                        out[use] = np.where(p > threshold, 1, 2)
-                        prob_sum += float(p.sum())
-                    out = out.reshape(block.shape[1], block.shape[2])
-                    dst.write(out, 1, window=w)
-                    for c in counts:
-                        counts[c] += int((out == c).sum())
-                    ctx.progress((i + 1) / len(wins), f"Classifying block {i + 1} of {len(wins)}")
+            wins, prof = list(windows(src)), output_profile(src, "uint8", 0)
+        with rasterio.open(out_path, "w", **prof) as dst:
+            def write(w, result):
+                nonlocal prob_sum
+                out, s = result
+                dst.write(out, 1, window=w)
+                prob_sum += s
+                for c in counts:
+                    counts[c] += int((out == c).sum())
+            parallel.map_blocks(ctx.image_path, wins, compute, write,
+                                lambda f, i, n: ctx.progress(f, f"Classifying block {i} of {n}"))
         n = counts[1] + counts[2]
         return RunResult(files={"cropland": out_path},
                          metrics={"pixels_cropland": counts[1], "pixels_non_cropland": counts[2],
                                   "mean_probability": round(prob_sum / n, 4) if n else None},
                          class_names={1: "Cropland", 2: "Non-cropland"})
+
+
+def predict_proba(model, x):
+    """The model team's predict_proba, with the platform's batch size."""
+    return model.predict_proba(x, batch=parallel.BATCH)

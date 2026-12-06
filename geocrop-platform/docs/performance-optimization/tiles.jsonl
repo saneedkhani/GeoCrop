@@ -1,0 +1,15 @@
+{"label": "BEFORE tiles (2 workers)", "users": 1, "cached": false, "tiles_per_s": 32.8, "p50_ms": 28.5, "p95_ms": 31.8}
+{"label": "BEFORE tiles (2 workers)", "users": 4, "cached": false, "tiles_per_s": 52.8, "p50_ms": 88.1, "p95_ms": 134.1}
+{"label": "BEFORE tiles (2 workers)", "users": 16, "cached": false, "tiles_per_s": 80.9, "p50_ms": 142.1, "p95_ms": 574.2}
+{"label": "BEFORE tiles (2 workers)", "users": 32, "cached": false, "tiles_per_s": 73.6, "p50_ms": 391.1, "p95_ms": 820.4}
+{"label": "BEFORE cached", "users": 16, "cached": true, "tiles_per_s": 77.2, "p50_ms": 144.5, "p95_ms": 527.5}
+{"label": "BEFORE cached (warm)", "users": 16, "cached": true, "tiles_per_s": 4081.5, "p50_ms": 3.3, "p95_ms": 5.5}
+{"label": "BEFORE first view (no prewarm)", "layer": "6085ed3a", "tiles": 24, "screen_ms": 7, "cache": {"HIT": 24}}
+{"label": "BEFORE same screen again", "layer": "6085ed3a", "tiles": 24, "screen_ms": 7, "cache": {"HIT": 24}}
+{"label": "BEFORE first view (no prewarm)", "layer": "2c392abe", "tiles": 24, "screen_ms": 484, "cache": {"MISS": 24}}
+{"label": "BEFORE same screen again", "layer": "2c392abe", "tiles": 24, "screen_ms": 7, "cache": {"HIT": 24}}
+{"label": "AFTER first view (prewarmed)", "layer": "d848dbf7", "tiles": 24, "screen_ms": 7, "cache": {"HIT": 24}}
+{"label": "AFTER tiles (4 workers + GDAL tuning)", "users": 1, "cached": false, "tiles_per_s": 37.7, "p50_ms": 28.4, "p95_ms": 31.1}
+{"label": "AFTER tiles (4 workers + GDAL tuning)", "users": 4, "cached": false, "tiles_per_s": 56.8, "p50_ms": 72.0, "p95_ms": 134.8}
+{"label": "AFTER tiles (4 workers + GDAL tuning)", "users": 16, "cached": false, "tiles_per_s": 90.5, "p50_ms": 140.6, "p95_ms": 372.1}
+{"label": "AFTER tiles (4 workers + GDAL tuning)", "users": 32, "cached": false, "tiles_per_s": 103.4, "p50_ms": 289.0, "p95_ms": 534.6}

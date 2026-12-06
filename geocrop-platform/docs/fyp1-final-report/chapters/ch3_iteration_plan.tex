@@ -33,7 +33,7 @@ order in which the work had to be done. These items are recorded separately in t
 their source.
 
 \section{Mid Evaluation Feedback}\label{sec:midfeedback}
-The FYP-1 mid evaluation was conducted by the supervisor. The presentation comment for
+The FYP-1 mid evaluation was conducted by the supervisor on 15 October 2026. The presentation comment for
 F26-155-GeoCrop was: \emph{``Incorporate the suggestions regarding performance evaluation,
 improvements, and the proper acceptance criteria for them.''} No separate supervisor feedback was
 recorded on the form. The comment has three parts, tracked as M1--M3:
@@ -104,8 +104,8 @@ platform as plug-in folders, without changes to the API, database schema or inte
 \toprule
 \textbf{Iteration} & \textbf{Period} & \textbf{Focus} & \textbf{Status}\\
 \midrule
-Iteration 1 & Sep -- mid-Oct 2026 (FYP-1, to mid evaluation) & Base architecture with implementation and benchmark; crop-type model evaluation on two AOIs. & Done\\
-Iteration 2 & mid-Oct -- Dec 2026 (FYP-1, to final) & Integrate the selected cropland and crop-type models on the 77-band input; compare with the old models; parallel computing and efficiency; Analyze pop-up; field regions from the new crop map. & Done (open items in Table~\ref{tab:it2plan})\\
+Iteration 1 & Sep -- 15 Oct 2026 (FYP-1, to the mid evaluation) & Base architecture with implementation and benchmark; crop-type model evaluation on two AOIs. & Done\\
+Iteration 2 & after 15 Oct -- Dec 2026 (after the mid evaluation, to the FYP-1 final) & Integrate the selected cropland and crop-type models on the 77-band input; compare with the old models; parallel computing and efficiency; Analyze pop-up; field regions from the new crop map. & Done (open items in Table~\ref{tab:it2plan})\\
 Iteration 3 & Feb -- Mar 2027 (FYP-2) & Field-boundary model and area validation; server-side composite building for an area and year; yield data and first yield model. & Planned\\
 Iteration 4 & Apr -- May 2027 (FYP-2) & Usability study, cross-year test, end-to-end evaluation, hardening, deployment, final documentation. & Planned\\
 \bottomrule
@@ -132,7 +132,7 @@ evaluation with what was delivered.
 \toprule
 \textbf{Planned} & \textbf{Delivered} & \textbf{Status}\\
 \midrule
-Package the selected crop-type pipeline as a registry model & The model track's final study selected InceptionTime instead of LightGBM; it was packaged and integrated, together with a new LSTM cropland model. & Done (changed)\\
+Package the selected crop-type pipeline as a registry model & The model track's eight-area study, carried out after the mid evaluation, selected InceptionTime instead of LightGBM; it was packaged and integrated, together with a new LSTM cropland model. & Done (changed)\\
 Monthly-composite ingestion & The platform accepts the 77-band monthly composite; a script builds it for any area and year (Earth Search). & Done\\
 CDL confidence rule & Not done. & Moved to FYP-2\\
 Cross-area test & Leave-one-area-out (cropland) and Test B (crop type) by the model track over eight areas. & Done\\
@@ -190,7 +190,7 @@ Phase 4 (FYP-2) Evaluation and finalisation & Hold-out tests; failure analysis; 
         moved from FYP-2 to FYP-1 because the prototype did not scale and the panel named
         performance, light weight, usability and integration as the main concerns.
   \item \textbf{Crop-type model changed (deviation, Iteration 2).} The mid report proposed LightGBM from a
-        two-AOI study. The model track's eight-area study found six deep models ahead of every Random
+        two-AOI study. The model track's eight-area study after the mid evaluation found six deep models ahead of every Random
         Forest and selected InceptionTime as the lightest model tied with the best.
   \item \textbf{One input for both models (deviation).} The single-date 7-band input of Iteration 1 was
         dropped; only the 77-band monthly composite is accepted. The old Random Forests were compared

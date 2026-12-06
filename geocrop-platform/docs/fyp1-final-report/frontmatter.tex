@@ -82,13 +82,14 @@ multispectral imagery as input, the USDA Cropland Data Layer (CDL) as training a
 labels for eight U.S. areas of interest (AOIs), and USDA NASS statistics for yield. Production-scale
 national deployment, cadastral mapping and disease detection are out of scope.
 
-\textbf{Iteration 1 (to the mid evaluation).} The architecture track profiled the proposal prototype
+\textbf{Iteration 1 (to the mid evaluation on 15 October 2026).} The architecture track profiled the proposal prototype
 (a 43.3~MB GeoJSON with 101,435 polygons for one AOI) and built a tile-based platform of seven
 containerised services. One screen of AOI~1 costs 337~KB instead of 43.3~MB. A manifest-based model
 registry lets models plug in without changes elsewhere. The model track compared eleven crop-type
 models on two AOIs with a spatial block split and showed that a monthly time series is the key input.
 
-\textbf{Iteration 2 (to the FYP-1 final).} The models selected by the model track were integrated:
+\textbf{Iteration 2 (after the mid evaluation, to the FYP-1 final).} After the mid evaluation the model
+track carried out the eight-area model studies, and the selected models were integrated:
 a class-weighted LSTM for cropland (chosen from 18 variants by leave-one-area-out over eight areas;
 mean balanced accuracy 0.865) and InceptionTime for crop type (the lightest of the models tied with
 the best on 400,000 held-out pixels; overall accuracy 0.852, macro-F1 0.691; 0.601 accuracy on areas

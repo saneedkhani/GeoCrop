@@ -43,7 +43,7 @@ Fallow/Idle Cropland & 6,003 & 0.48 & 0.24 & \textbf{0.39} & 0.56 / 0.30\\
 \section*{Integration}
 \begin{itemize}
 \item Plug-in \texttt{croptype} (model team's code unchanged; weights-only loading). Same classes as their frozen model on 65,536 pixels.
-\item Crop type uses the cropland layer (probability $>$ 0.5), not the team's 0.35 gate, so the two map layers never disagree.
+\item Crop type uses the cropland layer (probability $>$ 0.5), the model's default threshold, so the two map layers never disagree.
 \item AOI 1 in the platform: 55 s in total (cropland 12 s, crop type 41 s including publishing).
 \item The Random Forest is kept as \texttt{croptype\_rf\_legacy} (off); its 15 earlier results are relabelled. Field regions of AOI 1 still come from it.
 \end{itemize}

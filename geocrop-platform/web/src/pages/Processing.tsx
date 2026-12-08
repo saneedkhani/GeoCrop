@@ -46,15 +46,20 @@ export default function Processing() {
 }
 
 /** Live progress of one processing job. Used by the Processing page and the Live Map pop-up. */
-export function JobProgress({ jobId, uploadMs, actions }: { jobId: string; uploadMs?: number; actions: ReactNode }) {
+/** `title`: shown above the badge (job list). `collapsible`: steps in a fold-out. `paused`: stop the live timer
+ *  (e.g. while the pop-up is hidden); polling of the job continues so finished results still appear. */
+export function JobProgress({ jobId, uploadMs, actions, title, collapsible = false, defaultOpen = true, paused = false }: {
+  jobId: string; uploadMs?: number; actions?: ReactNode; title?: string; collapsible?: boolean; defaultOpen?: boolean; paused?: boolean;
+}) {
   const { data: job, error } = useJob(jobId);
   const finished = !!job && ["done", "failed"].includes(job.status);
-  const now = useNow(!!job && !finished);
+  const now = useNow(!!job && !finished && !paused);
   const t = (iso?: string | null) => (iso ? Date.parse(iso) : NaN);
   const totalMs = job ? (finished && job.finished_at ? t(job.finished_at) : now) - t(job.created_at) : 0;
   const tone = job?.status === "done" ? "" : job?.status === "failed" ? "danger" : "warn";
   return (
-    <div className="card upload-card">
+    <div className={`card upload-card${title ? " job-card" : ""}`}>
+      {title && <div className="job-card-title" title={title}>{title}</div>}
       {error && <div className="alert error">{(error as Error).message}</div>}
       {job && (
         <>
@@ -69,6 +74,25 @@ export function JobProgress({ jobId, uploadMs, actions }: { jobId: string; uploa
             {uploadMs !== undefined && <span className="faint">Upload {duration(uploadMs)}</span>}
             {finished && uploadMs !== undefined && <span className="faint">Total {duration(uploadMs + totalMs)}</span>}
           </div>
+          {collapsible ? (
+            <details className="job-steps" open={defaultOpen}>
+              <summary>Steps</summary>
+              <ol className="steps-list">
+                {job.steps.map((s) => (
+                  <li key={s.name} className={`step-row ${s.status}`}>
+                    <span className="step-icon">{s.status === "done" ? <Icon name="check" size={13} /> : s.status === "failed" ? <Icon name="x" size={13} /> : null}</span>
+                    {s.name}
+                    <span className="state">
+                      {s.started_at && s.finished_at && s.status !== "skipped" && t(s.finished_at) - t(s.started_at) >= 50
+                        ? `${duration(t(s.finished_at) - t(s.started_at))} · ` : ""}
+                      {s.status === "running" && s.started_at ? `${clock(now - t(s.started_at))} · ` : ""}
+                      {s.status}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          ) : (
           <ol className="steps-list">
             {job.steps.map((s) => (
               <li key={s.name} className={`step-row ${s.status}`}>
@@ -83,8 +107,9 @@ export function JobProgress({ jobId, uploadMs, actions }: { jobId: string; uploa
               </li>
             ))}
           </ol>
+          )}
           {job.error && <div className="alert error">{job.error}</div>}
-          <div className="two-inputs">{actions}</div>
+          {actions && <div className="two-inputs">{actions}</div>}
         </>
       )}
     </div>

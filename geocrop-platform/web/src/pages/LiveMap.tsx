@@ -70,7 +70,7 @@ export default function LiveMap() {
   useEffect(() => {
     if (!showNewArea || !knownAois.current) return;
     const added = aois.find((a) => !knownAois.current!.has(a.id));
-    if (added) { setAoiId(added.id); setShowNewArea(false); }
+    if (added) { setAoiId(added.id); setShowNewArea(false); knownAois.current = null; }
   }, [aois, showNewArea]);
   const aoi = aois.find((a) => a.id === aoiId);
 
@@ -122,7 +122,7 @@ export default function LiveMap() {
       <AnalyzeModal
         open={analyzeOpen}
         onClose={() => setAnalyzeOpen(false)}
-        onStarted={() => { knownAois.current = new Set(aois.map((a) => a.id)); }}
+        onStarted={() => { if (!knownAois.current) knownAois.current = new Set(aois.map((a) => a.id)); }}
         onViewResults={() => { setAnalyzeOpen(false); setShowNewArea(true); }}
       />
       <aside className="ws-sidebar">

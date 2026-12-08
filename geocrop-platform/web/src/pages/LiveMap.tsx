@@ -57,8 +57,8 @@ export default function LiveMap() {
   const [inspect, setInspect] = useState<Inspect | null>(null);
   const [zoom, setZoom] = useState(10);
   const [analyzeOpen, setAnalyzeOpen] = useState(false);
-  const knownAois = useRef<Set<string> | null>(null);
-  const [showNewArea, setShowNewArea] = useState(false);
+  const knownLayers = useRef<Set<string> | null>(null);   // layer ids that existed before the analyses started
+  const [revealPending, setRevealPending] = useState(0);   // finished analyses whose layers are not shown yet
   const { visible, opacity, setVisible, cropFilter, setCropFilter } = useLayerUi();
   const traffic = useTileTraffic();
 
@@ -66,12 +66,23 @@ export default function LiveMap() {
   const { data: allLayers = [], isLoading, error } = useLayers();
 
   useEffect(() => { if (!aoiId && aois.length) setAoiId(aois[0].id); }, [aois, aoiId]);
-  // After an analysis from the pop-up, switch to the area it created (if it made a new one).
+  // Layers start switched off. When an analysis started from the pop-up finishes, show its results:
+  // switch to its area and turn on its imagery and crop-type layers.
   useEffect(() => {
-    if (!showNewArea || !knownAois.current) return;
-    const added = aois.find((a) => !knownAois.current!.has(a.id));
-    if (added) { setAoiId(added.id); setShowNewArea(false); knownAois.current = null; }
-  }, [aois, showNewArea]);
+    if (!revealPending || !knownLayers.current) return;
+    const fresh = allLayers.filter((l) => !knownLayers.current!.has(l.id));
+    if (!fresh.length) return;                              // wait until the layer list has refreshed
+    const area = fresh[fresh.length - 1].aoi_id;
+    const inArea = fresh.filter((l) => l.aoi_id === area);
+    for (const kind of DEFAULT_ON) {
+      const pick = [...inArea].reverse().find((l) => l.kind === kind)
+        ?? (kind === "imagery" ? [...allLayers].reverse().find((l) => l.aoi_id === area && l.kind === kind) : undefined);
+      if (pick) setVisible(pick.id, true);
+    }
+    if (area) setAoiId(area);
+    fresh.forEach((l) => knownLayers.current!.add(l.id));
+    setRevealPending(0);
+  }, [allLayers, revealPending, setVisible]);
   const aoi = aois.find((a) => a.id === aoiId);
 
   const layers = useMemo(
@@ -83,15 +94,6 @@ export default function LiveMap() {
   const { data: fields = [] } = useFields(aoiId || undefined, search);
   const cropNames = (cropLayer?.legend ?? []).map((e) => e.label);
 
-  // First view of an area: show its imagery and crop type so the map is never empty.
-  useEffect(() => {
-    if (!layers.length || layers.some((l) => visible[l.id] !== undefined)) return;
-    const seen = new Set<string>();
-    for (const l of layers) {
-      if (l.kind === "croptype" && l.id !== cropLayer?.id) continue; // only the current crop type starts on
-      if (DEFAULT_ON.includes(l.kind) && !seen.has(l.kind)) { setVisible(l.id, true); seen.add(l.kind); }
-    }
-  }, [layers, visible, setVisible]);
 
   const fit = (b: Bounds | null | undefined) => {
     if (b) mapRef.current?.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 40, duration: 800 });
@@ -122,8 +124,9 @@ export default function LiveMap() {
       <AnalyzeModal
         open={analyzeOpen}
         onClose={() => setAnalyzeOpen(false)}
-        onStarted={() => { if (!knownAois.current) knownAois.current = new Set(aois.map((a) => a.id)); }}
-        onViewResults={() => { setAnalyzeOpen(false); setShowNewArea(true); }}
+        onStarted={() => { if (!knownLayers.current) knownLayers.current = new Set(allLayers.map((l) => l.id)); }}
+        onJobDone={() => setRevealPending((n) => n + 1)}
+        onViewResults={() => setAnalyzeOpen(false)}
       />
       <aside className="ws-sidebar">
         <div className="ws-header">

@@ -1,5 +1,5 @@
 import { useQueries } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, type Job } from "../api/client";
 import { AnalyzeForm } from "../pages/Analyze";
 import { JobProgress } from "../pages/Processing";
@@ -10,6 +10,8 @@ type Props = {
   onClose: () => void;
   /** A job was started (upload or re-analysis). */
   onStarted?: (jobId: string) => void;
+  /** An analysis finished successfully (its layers can now be shown). Called once per job. */
+  onJobDone?: (jobId: string) => void;
   /** "View on Live Map": close the pop-up and show the new results. */
   onViewResults: () => void;
 };
@@ -20,7 +22,7 @@ const FINISHED = ["done", "failed"];
 /** Analyze Imagery as a pop-up over the Live Map. Every analysis started here stays in a job list with its own
  *  progress, steps and timer, so several uploads can run and be followed from one tab.
  *  Closing only hides the pop-up: jobs keep running on the server and keep their state here. */
-export default function AnalyzeModal({ open, onClose, onStarted, onViewResults }: Props) {
+export default function AnalyzeModal({ open, onClose, onStarted, onJobDone, onViewResults }: Props) {
   const [jobs, setJobs] = useState<Tracked[]>([]);
   const [showForm, setShowForm] = useState(true);
 
@@ -33,6 +35,14 @@ export default function AnalyzeModal({ open, onClose, onStarted, onViewResults }
     })),
   });
   const running = statuses.filter((q) => !q.data || !FINISHED.includes(q.data.status)).length;
+  const reported = useRef(new Set<string>());
+  const doneKey = statuses.map((q, i) => (q.data?.status === "done" ? jobs[i]?.id : "")).join(",");
+  useEffect(() => {
+    statuses.forEach((q, i) => {
+      const id = jobs[i]?.id;
+      if (id && q.data?.status === "done" && !reported.current.has(id)) { reported.current.add(id); onJobDone?.(id); }
+    });
+  }, [doneKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const finished = jobs.length - running;
 
   useEffect(() => {

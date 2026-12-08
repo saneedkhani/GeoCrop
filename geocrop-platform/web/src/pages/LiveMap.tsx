@@ -15,7 +15,6 @@ type PointValue = { layer_id: string; name: string; kind: string; value: number 
 type Inspect = { lng: number; lat: number; values: PointValue[]; fields: Record<string, unknown>[]; loading: boolean };
 type Bounds = [number, number, number, number];
 
-const DEFAULT_ON = ["imagery", "croptype"];
 
 function useTileTraffic() {
   const [t, setT] = useState({ count: 0, bytes: 0, lastMs: 0 });
@@ -67,17 +66,18 @@ export default function LiveMap() {
 
   useEffect(() => { if (!aoiId && aois.length) setAoiId(aois[0].id); }, [aois, aoiId]);
   // Layers start switched off. When an analysis started from the pop-up finishes, show its results:
-  // switch to its area and turn on its imagery and crop-type layers.
+  // switch to its area and turn on every layer the selected models produced, with the imagery.
   useEffect(() => {
     if (!revealPending || !knownLayers.current) return;
     const fresh = allLayers.filter((l) => !knownLayers.current!.has(l.id));
     if (!fresh.length) return;                              // wait until the layer list has refreshed
     const area = fresh[fresh.length - 1].aoi_id;
     const inArea = fresh.filter((l) => l.aoi_id === area);
-    for (const kind of DEFAULT_ON) {
-      const pick = [...inArea].reverse().find((l) => l.kind === kind)
-        ?? (kind === "imagery" ? [...allLayers].reverse().find((l) => l.aoi_id === area && l.kind === kind) : undefined);
-      if (pick) setVisible(pick.id, true);
+    // Every layer the selected models produced, plus the area's imagery (a re-analysis makes no new imagery).
+    for (const l of inArea) setVisible(l.id, true);
+    if (!inArea.some((l) => l.kind === "imagery")) {
+      const img = [...allLayers].reverse().find((l) => l.aoi_id === area && l.kind === "imagery");
+      if (img) setVisible(img.id, true);
     }
     if (area) setAoiId(area);
     fresh.forEach((l) => knownLayers.current!.add(l.id));

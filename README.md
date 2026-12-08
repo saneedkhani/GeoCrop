@@ -1,5 +1,7 @@
 # GeoCrop
 
+[![CI/CD](https://github.com/saneedkhani/GeoCrop/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/saneedkhani/GeoCrop/actions/workflows/ci-cd.yml)
+
 **GeoCrop: Automated Crop Monitoring and Forecasting Toolkit** (FAST-NUCES Islamabad, FYP F26-155)
 
 GeoCrop turns Sentinel-2 satellite imagery into crop intelligence: cropland, crop type, field regions
@@ -145,3 +147,14 @@ python manage.py runserver
 ## Data sources
 
 Sentinel-2 (ESA / Copernicus), USDA Cropland Data Layer, USDA NASS statistics.
+
+## CI/CD
+
+Every push and pull request to `Development` or `main` runs [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml):
+
+| Stage | What runs |
+|---|---|
+| Web app | `npm ci`, TypeScript type check and production build |
+| Backend tests | `pytest` in the backend image: model registry, input checks (77 bands), parallel block processing, and the real LSTM and InceptionTime models end to end |
+| End to end | the whole Docker stack is started; health, models and web app are checked, a 77-band test image is uploaded and analysed to new map layers, and a 7-band image must be rejected (`geocrop-platform/tools/ci_smoke.py`) |
+| CD (main only) | the tested images (backend, tiles, web) are published to GitHub Container Registry, ready to deploy |

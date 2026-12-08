@@ -1,6 +1,6 @@
 """predict_croptype.py - crop-type map from a 77-band monthly composite GeoTIFF (same input as the cropland package).
 
-    python predict_croptype.py --composite aoi_composite.tif --cropland cropland.tif --out crop_type.tif [--cropland-threshold 0.35]
+    python predict_croptype.py --composite aoi_composite.tif --cropland cropland.tif --out crop_type.tif [--cropland-threshold 0.5]
 INPUT  composite: 77 bands = 7 months (Apr..Oct) x 11 (B02 B03 B04 B05 B06 B07 B08 B8A B11 B12 NDVI), int16 = value x 10000,
        nodata -32768. --cropland: output of predict_cropland.py (band 1 = cropland probability, nodata -1).
 OUTPUT GeoTIFF: band 1 CDL crop code (0 = ignored / no data, 9999 = other crops), band 2 confidence (-1 none),
@@ -42,7 +42,7 @@ def fill_months(f, ok):
     return f
 
 
-def predict_raster(predict_fn, composite, out, cropland=None, cropland_threshold=0.35, rows=256, min_valid_months=6,
+def predict_raster(predict_fn, composite, out, cropland=None, cropland_threshold=0.5, rows=256, min_valid_months=6,
                    n_months=7, n_values=11, nodata=-32768):
     """predict_fn(X (N, 77) float32) -> (codes (N,), confidence (N,)). Writes a 3-band float32 GeoTIFF."""
     import rasterio
@@ -96,7 +96,7 @@ if __name__ == "__main__":
     ap.add_argument("--composite", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--cropland", help="output of predict_cropland.py (band 1 = cropland probability)")
-    ap.add_argument("--cropland-threshold", type=float, default=0.35, help="ignore pixels with cropland probability below this")
+    ap.add_argument("--cropland-threshold", type=float, default=0.5, help="ignore pixels with cropland probability below this")
     ap.add_argument("--device", default="cpu")
     a = ap.parse_args()
     m = load_model(a.device)

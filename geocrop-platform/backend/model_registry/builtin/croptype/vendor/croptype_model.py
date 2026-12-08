@@ -3,7 +3,7 @@
     from croptype_model import load_model
     m = load_model()                                     # CPU by default; load_model("cuda") on a GPU
     codes, confidence = m.predict(X, cropland_prob=p)    # X (N, 77) = 7 months x 11 values, month-major
-Pixels with cropland probability < 0.35 get code 0 (ignored). codes: CDL crop code, 9999 = other crops.
+Pixels with cropland probability < 0.5 get code 0 (ignored). codes: CDL crop code, 9999 = other crops.
 Only numpy and torch are needed (the model is a frozen TorchScript file; model/model_export.pt + croptype_src/ are the
 unfrozen fallback).
 """
@@ -17,7 +17,7 @@ import torch
 HERE = os.path.dirname(os.path.abspath(__file__))
 FEATURES = ['B02_m04', 'B03_m04', 'B04_m04', 'B05_m04', 'B06_m04', 'B07_m04', 'B08_m04', 'B8A_m04', 'B11_m04', 'B12_m04', 'NDVI_m04', 'B02_m05', 'B03_m05', 'B04_m05', 'B05_m05', 'B06_m05', 'B07_m05', 'B08_m05', 'B8A_m05', 'B11_m05', 'B12_m05', 'NDVI_m05', 'B02_m06', 'B03_m06', 'B04_m06', 'B05_m06', 'B06_m06', 'B07_m06', 'B08_m06', 'B8A_m06', 'B11_m06', 'B12_m06', 'NDVI_m06', 'B02_m07', 'B03_m07', 'B04_m07', 'B05_m07', 'B06_m07', 'B07_m07', 'B08_m07', 'B8A_m07', 'B11_m07', 'B12_m07', 'NDVI_m07', 'B02_m08', 'B03_m08', 'B04_m08', 'B05_m08', 'B06_m08', 'B07_m08', 'B08_m08', 'B8A_m08', 'B11_m08', 'B12_m08', 'NDVI_m08', 'B02_m09', 'B03_m09', 'B04_m09', 'B05_m09', 'B06_m09', 'B07_m09', 'B08_m09', 'B8A_m09', 'B11_m09', 'B12_m09', 'NDVI_m09', 'B02_m10', 'B03_m10', 'B04_m10', 'B05_m10', 'B06_m10', 'B07_m10', 'B08_m10', 'B8A_m10', 'B11_m10', 'B12_m10', 'NDVI_m10']
 T, NB = 7, 11
-CROPLAND_THRESHOLD = 0.35
+CROPLAND_THRESHOLD = 0.5
 
 
 class CropTypeModel:

@@ -41,8 +41,8 @@ export default function Analyze() {
 }
 
 /** Upload / re-analyse form. Used by the Analyze page and the Live Map pop-up. */
-/** `uploadMs`: how long the file upload took (undefined for a re-analysis). */
-export function AnalyzeForm({ onStarted }: { onStarted: (jobId: string, uploadMs?: number) => void }) {
+/** `uploadMs`: how long the file upload took (undefined for a re-analysis); `name`: what was analysed. */
+export function AnalyzeForm({ onStarted }: { onStarted: (jobId: string, uploadMs?: number, name?: string) => void }) {
   const token = useAuth((s) => s.token);
   const fileInput = useRef<HTMLInputElement>(null);
   const { data: models } = useModels();
@@ -90,7 +90,7 @@ export function AnalyzeForm({ onStarted }: { onStarted: (jobId: string, uploadMs
       setBusy(false);
       setFile(null);
       setPct(0);
-      onStarted(job.id, Date.now() - t0);
+      onStarted(job.id, Date.now() - t0, file.name);
     } catch (e) {
       setError((e as Error).message);
       setBusy(false);
@@ -103,7 +103,8 @@ export function AnalyzeForm({ onStarted }: { onStarted: (jobId: string, uploadMs
     setError(null);
     try {
       const job = await post<Job>("/runs", { source_image_id: sourceId, model_keys: selected });
-      onStarted(job.id);
+      const src = sources.find((x) => x.id === sourceId);
+      onStarted(job.id, undefined, src ? `Re-analysis: ${sourceName[src.kind] ?? src.kind}` : "Re-analysis");
     } catch (e) {
       setError((e as Error).message);
     }

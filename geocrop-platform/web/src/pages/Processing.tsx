@@ -78,7 +78,7 @@ export function JobProgress({ jobId, uploadMs, actions, title, collapsible = fal
             <details className="job-steps" open={defaultOpen}>
               <summary>Steps</summary>
               <ol className="steps-list">
-                {job.steps.map((s) => (
+                {job.steps.map((st) => ({ ...st, status: job.status === "failed" && st.status === "running" ? "failed" as const : st.status })).map((s) => (
                   <li key={s.name} className={`step-row ${s.status}`}>
                     <span className="step-icon">{s.status === "done" ? <Icon name="check" size={13} /> : s.status === "failed" ? <Icon name="x" size={13} /> : null}</span>
                     {s.name}
@@ -94,7 +94,7 @@ export function JobProgress({ jobId, uploadMs, actions, title, collapsible = fal
             </details>
           ) : (
           <ol className="steps-list">
-            {job.steps.map((s) => (
+            {job.steps.map((st) => ({ ...st, status: job.status === "failed" && st.status === "running" ? "failed" as const : st.status })).map((s) => (
               <li key={s.name} className={`step-row ${s.status}`}>
                 <span className="step-icon">{s.status === "done" ? <Icon name="check" size={13} /> : s.status === "failed" ? <Icon name="x" size={13} /> : null}</span>
                 {s.name}

@@ -19,7 +19,7 @@ export default function Models() {
       {data?.registry_errors?.length ? <div className="alert error">{data.registry_errors.join(" ")}</div> : null}
 
       <div className="model-grid">
-        {data?.models.map((m) => {
+        {data?.models.filter((m) => m.enabled).map((m) => {
           const [text, tone] = status[m.status] ?? [m.status, "neutral"];
           return (
             <article key={m.key} className="card model-card">

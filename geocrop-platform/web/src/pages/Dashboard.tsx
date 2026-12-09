@@ -77,7 +77,7 @@ export default function Dashboard() {
           <div>
             <div className="label">Cropland Accuracy</div>
             <div className="value">{cropland?.accuracy ? `${fmt(cropland.accuracy * 100, 1)}%` : "–"}</div>
-            <div className="sub">held-out pixels</div>
+            <div className="sub">balanced, on unseen areas</div>
           </div>
         </div>
         <div className="card stat-card">
@@ -85,7 +85,7 @@ export default function Dashboard() {
           <div>
             <div className="label">Crop Type Accuracy</div>
             <div className="value">{croptype?.accuracy ? `${fmt(croptype.accuracy * 100, 1)}%` : "–"}</div>
-            <div className="sub">held-out pixels</div>
+            <div className="sub">held-out blocks</div>
           </div>
         </div>
       </div>
@@ -128,8 +128,9 @@ export default function Dashboard() {
             </table>
           </div>
           <p className="note">
-            Accuracy is measured on a random 20% of pixels from the area the models were trained on, so it is an
-            optimistic estimate. Validation on new regions is part of the next model release.
+            Cropland accuracy is the balanced accuracy on study areas the model never saw (train on 7, test on the 8th).
+            Crop type accuracy is measured on 400,000 held-out pixels from separate blocks of the 8 areas; in a completely
+            new area it is lower (about 60%). Labels are the USDA Cropland Data Layer 2022.
           </p>
         </section>
       </div>

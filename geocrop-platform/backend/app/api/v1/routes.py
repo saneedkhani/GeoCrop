@@ -10,7 +10,7 @@ from pathlib import Path
 import httpx
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from geoalchemy2.shape import to_shape
-from sqlalchemy import or_, select, text
+from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -173,6 +173,19 @@ def get_layer(layer_id: str, user: User = Depends(current_user), db: Session = D
 
 
 # ---------------------------------------------------------------- fields
+@router.get("/fields/count", tags=["catalog"])
+def count_fields(aoi: str | None = None, q: str | None = None,
+                 user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Total number of field regions matching the same filters as /fields (which returns at most `limit`)."""
+    qry = (select(func.count(Field.id)).join(Aoi, Field.aoi_id == Aoi.id)
+           .where(or_(Aoi.is_public.is_(True), Aoi.owner_id == user.id)))
+    if aoi:
+        qry = qry.where(Field.aoi_id == _uuid(aoi, "Area"))
+    if q:
+        qry = qry.where(Field.attributes["class_name"].astext.ilike(f"%{q}%"))
+    return {"count": db.scalar(qry) or 0}
+
+
 @router.get("/fields", tags=["catalog"])
 def list_fields(aoi: str | None = None, q: str | None = None, limit: int = Query(200, le=1000),
                 user: User = Depends(current_user), db: Session = Depends(get_db)):

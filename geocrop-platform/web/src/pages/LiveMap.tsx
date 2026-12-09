@@ -5,7 +5,7 @@ import type { MapLayerMouseEvent, MapRef } from "react-map-gl/maplibre";
 import { Link } from "react-router-dom";
 import { api, fmt, HA_TO_ACRES, type CatalogLayer } from "../api/client";
 import AnalyzeModal from "../components/AnalyzeModal";
-import { currentCropType, useFields, useLayers, useStats } from "../api/hooks";
+import { currentCropType, useFieldCount, useFields, useLayers, useStats } from "../api/hooks";
 import { basemapStyle, BASEMAP_MODE, type BasemapId } from "../config";
 import LayerPanel, { Dock } from "../map/LayerPanel";
 import { groupRank, useLayerUi } from "../store/layers";
@@ -92,6 +92,8 @@ export default function LiveMap() {
   const cropLayer = currentCropType(layers);
   const { data: stats } = useStats(cropLayer?.id);
   const { data: fields = [] } = useFields(aoiId || undefined, search);
+  const { data: areaCount } = useFieldCount(aoiId || undefined, "");
+  const { data: matchCount } = useFieldCount(aoiId || undefined, search);
   const cropNames = (cropLayer?.legend ?? []).map((e) => e.label);
 
 
@@ -146,7 +148,7 @@ export default function LiveMap() {
         </div>
         <div className="livestrip">
           <span className="live-dot" />
-          <strong>{fields.length.toLocaleString()}</strong> field regions ·
+          <strong>{(areaCount?.count ?? fields.length).toLocaleString()}</strong> field regions ·
           <strong>{stats ? fmt(area(stats.total_area_ha)) : "–"}</strong> {unitLabel} classified
         </div>
 
@@ -193,7 +195,8 @@ export default function LiveMap() {
         </section>
 
         <section className="ws-section">
-          <h4>Fields ({fields.length.toLocaleString()})</h4>
+          <h4>Fields ({(matchCount?.count ?? fields.length).toLocaleString()}
+            {(matchCount?.count ?? 0) > fields.length ? `, ${fields.length} largest shown` : ""})</h4>
           <input id="field-search" className="input field-search" placeholder="Search by crop, e.g. Apples"
             value={search} onChange={(e) => setSearch(e.target.value)} />
           <ul className="field-list">

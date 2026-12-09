@@ -107,7 +107,7 @@ export default function Home() {
               <p className="hero-lede">
                 GeoCrop reads Sentinel-2 satellite imagery to map cropland, classify the crop growing in every
                 field and summarise it by area, all on a fast live map. New models plug straight into the platform
-                as they are trained, starting with field boundaries and yield.
+                as they are trained, starting with yield estimation.
               </p>
               <div className="hero-actions">
                 <Link to="/analyze" className="btn-primary btn-lg">Analyze Satellite Data</Link>
@@ -190,7 +190,7 @@ export default function Home() {
             <div className="about-card">
               <span className="icon-tile gold"><Icon name="plug" size={22} /></span>
               <h3>Built to Grow</h3>
-              <p>Every model plugs into the platform the same way, so field boundaries, yield estimation and new regions arrive without rebuilding the product.</p>
+              <p>Every model plugs into the platform the same way, so yield estimation and new regions arrive without rebuilding the product.</p>
             </div>
           </div>
         </section>
@@ -199,7 +199,7 @@ export default function Home() {
           <div className="section-head">
             <span className="section-tag">Coverage</span>
             <h2>Supported Crops &amp; Metrics</h2>
-            <p>The most widespread crops our crop-type model maps today, with their area and per-crop accuracy on held-out pixels.</p>
+            <p>The most widespread crops our crop-type model maps today, with their area and per-crop accuracy on held-out blocks.</p>
           </div>
           <div className="crop-grid">
             {topCrops.map((r) => {

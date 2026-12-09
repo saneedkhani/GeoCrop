@@ -68,6 +68,10 @@ def _set(db, job: Job, progress: float | None = None, message: str | None = None
         job.status = status
         if status in ("done", "failed"):
             job.finished_at = _now()
+        if status == "failed":  # the step that was running when the job stopped has failed too
+            now = _now().isoformat()
+            job.steps = [{**st, "status": "failed", "finished_at": now} if st.get("status") == "running" else st
+                         for st in (job.steps or [])]
     if error:
         job.error = error
     db.commit()
